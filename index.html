@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election Tools Sakibul</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
+header{background:#123b70;color:white;padding:28px 16px;text-align:center}
+header h1{margin:0 0 8px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px;background:white}
+nav a{color:#123b70;text-decoration:none;font-weight:bold;padding:8px}
+main{max-width:850px;margin:20px auto;padding:0 14px}
+section{background:white;padding:20px;margin-bottom:15px;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{color:#123b70;margin-top:0}
+input,button{font-size:16px;padding:11px;margin:5px 0;border:1px solid #bbb;border-radius:7px}
+button{background:#176b45;color:white;border:0;cursor:pointer}
+.result{font-weight:bold;color:#176b45}
+footer{text-align:center;padding:25px;background:#123b70;color:white}
+</style>
+</head>
+<body>
+<header>
+<h1>Election Tools Sakibul</h1>
+<p>নির্বাচনী তথ্য ও প্রয়োজনীয় ফ্রি টুল</p>
+</header>
+<nav>
+<a href="#slip">ভোটার স্লিপ</a>
+<a href="#count">ভোটের হিসাব</a>
+<a href="#info">নির্বাচনী তথ্য</a>
+<a href="#form">অনলাইন ফর্ম</a>
+<a href="#tools">ফ্রি টুল</a>
+<a href="#contact">Contact</a>
+</nav>
+<main>
+<section id="slip">
+<h2>ভোটার স্লিপ</h2>
+<p>নিজের ভোটকেন্দ্র ও ভোটার-সংক্রান্ত তথ্য জানতে নির্বাচন কমিশনের সরকারি তথ্য ব্যবহার করুন। এখানে ব্যক্তিগত ভোটার তথ্য সংরক্ষণ করা হয় না।</p>
+</section>
+<section id="count">
+<h2>ভোটের হিসাব</h2>
+<label>প্রথম প্রার্থীর ভোট</label><br>
+<input type="number" id="vote1" min="0" placeholder="ভোটের সংখ্যা"><br>
+<label>দ্বিতীয় প্রার্থীর ভোট</label><br>
+<input type="number" id="vote2" min="0" placeholder="ভোটের সংখ্যা"><br>
+<button onclick="calculate()">হিসাব করুন</button>
+<p class="result" id="result">ফলাফল এখানে দেখাবে</p>
+</section>
+<section id="info">
+<h2>নির্বাচনী তথ্য</h2>
+<p>নির্বাচনের তারিখ, নিয়ম ও সরকারি ঘোষণা জানতে বাংলাদেশ নির্বাচন কমিশনের তথ্য অনুসরণ করুন।</p>
+<a href="https://ecs.gov.bd/" target="_blank">নির্বাচন কমিশনের ওয়েবসাইট</a>
+</section>
+<section id="form">
+<h2>অনলাইন ফর্ম</h2>
+<p>এই বিভাগে ভবিষ্যতে সাধারণ অনলাইন ফর্ম যুক্ত করা হবে। অনুমতি ছাড়া কারও ব্যক্তিগত তথ্য সংগ্রহ করবেন না।</p>
+</section>
+<section id="tools">
+<h2>প্রয়োজনীয় ফ্রি টুল</h2>
+<p>ভোটের হিসাবের ক্যালকুলেটর এই ওয়েবসাইটেই দেওয়া আছে। আরও ফ্রি টুল পরে যুক্ত করা যাবে।</p>
+</section>
+<section id="contact">
+<h2>Contact</h2>
+<p>যোগাযোগের তথ্য এখানে পরে যুক্ত করা হবে।</p>
+</section>
+</main>
+<footer>Election Tools Sakibul</footer>
+<script>
+function calculate(){
+const a=Number(document.getElementById('vote1').value);
+const b=Number(document.getElementById('vote2').value);
+if(a<0||b<0||document.getElementById('vote1').value===''||document.getElementById('vote2').value===''){
+document.getElementById('result').textContent='সঠিক ভোটের সংখ্যা লিখুন।';
+return;
+}
+document.getElementById('result').textContent='মোট ভোট: '+(a+b)+' | ব্যবধান: '+Math.abs(a-b);
+}
+</script>
+</body>
+</html>
