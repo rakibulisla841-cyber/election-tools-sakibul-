@@ -118,11 +118,11 @@ body {
   font-size: 19px;
   font-weight: 700;
   margin: 0;
-  color: var(--text-main;
+  color: var(--text-main);
 }
 .audio-btn {
   background: var(--yellow-bg);
-  color: var(--yellow-text;
+  color: var(--yellow-text);
   border: 1.5px solid var(--yellow-border);
   border-radius: 20px;
   padding: 5px 12px;
@@ -134,9 +134,6 @@ body {
   cursor: pointer;
   white-space: nowrap;
 }
-.audio-btn:hover {
-  background: #fef08a;
-}
 .dropzone {
   display: block;
   border: 2px dashed var(--green-main);
@@ -146,14 +143,6 @@ body {
   text-align: center;
   cursor: pointer;
   margin-bottom: 10px;
-}
-.dropzone:hover, .dropzone.dragover {
-  background: #d1fae5;
-  border-color: var(--green-dark);
-}
-.dropzone-icon {
-  font-size: 38px;
-  margin-bottom: 6px;
 }
 .dropzone-title {
   font-size: 16px;
@@ -165,68 +154,6 @@ body {
   font-size: 13px;
   color: var(--text-muted);
   margin: 4px 0 0;
-}
-.file-list {
-  margin: 8px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.file-chip {
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.privacy-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 13px;
-  color: #166534;
-  font-weight: 600;
-  margin-bottom: 12px;
-  text-align: center;
-}
-.accordion {
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  margin-bottom: 8px;
-  overflow: hidden;
-}
-.accordion-head {
-  width: 100%;
-  background: #f8fafc;
-  border: none;
-  padding: 11px 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-main);
-  cursor: pointer;
-  text-align: left;
-}
-.accordion-body {
-  display: none;
-  padding: 10px 12px;
-  font-size: 13px;
-  color: var(--text-muted);
-  background: #fff;
-  border-top: 1px solid #e2e8f0;
-}
-.accordion.open .accordion-body {
-  display: block;
 }
 .btn {
   width: 100%;
@@ -246,34 +173,33 @@ body {
   background: var(--green-main);
   color: #fff;
 }
-.btn-outline {
-
-  background: #e2e8f0;
-  color: var(--text-main); (Note: the original snippet for btn-outline has font-size 14px, but it was slightly formatted differently; I will keep 14px for consistency)
-  font-size: 14px;
-  padding: 9px 12px;
-}
-.btn-blue {
-  background: #2563eb;
-  color: #fff;
-  font-size: 14px;
-  padding: 10px 12px;
-}
-.btn-wa {
-  background: #16a34a;
-  color: #fff;
-  font-size: 14px;
-  padding: 10px 12px;
-}
-.btn-red {
-  background: var(--red-main);
-  color: #fff;
-  font-size: 14px;
-  padding: 9px 12px;
-}
-.btn-red-outline {
-  background: #fff;
-  color: var(--red-main);
-  border: 1.5px solid var(--red-main);
-  font-size: 14px;
-  padding:
+</style>
+</head>
+<body>
+<div class="app-wrap">
+  <div class="top-bar">
+    <h1>ভোটার স্লিপ তৈরি করুন</h1>
+    <p>অনলাইন টুল কিট (ধাপ ১ থেকে ৩)</p>
+  </div>
+  <div class="step-nav">
+    <button class="step-pill active">ধাপ ১: ভোটার তালিকা</button>
+    <button class="step-pill">ধাপ ২: প্রার্থীর তথ্য</button>
+    <button class="step-pill">ধাপ ৩: প্রিভিউ ও প্রিন্ট</button>
+  </div>
+  <div class="card">
+    <div class="step-head">
+      <div class="step-badge-wrap">
+        <span class="step-badge">ধাপ ১</span>
+        <h2 class="step-title">ভোটার তালিকা আপলোড</h2>
+      </div>
+      <button class="audio-btn" type="button">নির্দেশনা শুনুন</button>
+    </div>
+    <label class="dropzone" id="dropZone">
+      <div class="dropzone-title">পিডিএফ বা এক্সেল ফাইল ড্রপ করুন</div>
+      <p class="dropzone-sub">অথবা ফাইল নির্বাচন করতে এখানে চাপ দিন</p>
+    </label>
+    <button class="btn btn-primary" type="button">পরবর্তী ধাপে যান</button>
+  </div>
+</div>
+</body>
+</html>
