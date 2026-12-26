@@ -1,199 +1,886 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ভোটার স্লিপ জেনারেটর (A4 - ১০টি স্লিপ)</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ভোটার স্লিপ তৈরি | ভোট প্রচার</title>
+  <meta name="description" content="ভোটার তালিকা (Excel, CSV) দিন — ভোটার স্লিপ তৈরি ও প্রিন্ট করুন।">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --g: #006a4e;
+      --gd: #00513b;
+      --gl: #e8f3ee;
+      --r: #d9213a;
+      --line: #d5dcd8;
+      --bg: #f6f7f6;
+      --mut: #5c6862;
+      --ink: #1b2420;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, "Noto Sans Bengali", sans-serif;
-      margin: 14px;
-      background: #f4f5f7;
-      color: #111;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
+      font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
       background: #fff;
-      padding: 14px;
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    input, select, textarea {
+      min-height: 46px;
+      border: 2px solid var(--line);
       border-radius: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    input, button {
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 14px;
-    }
-    button {
-      background: #0f5132;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button.secondary { background: #334155; }
-    .info { margin-bottom: 10px; font-size: 14px; color: #334155; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .slip {
+      padding: 0 12px;
+      font-size: 16px;
+      width: 100%;
       background: #fff;
-      border: 1px dashed #333;
-      border-radius: 4px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
     }
-    .slip-top {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid #cbd5e1;
-      padding-bottom: 3px;
-      margin-bottom: 4px;
-      font-weight: 700;
-      font-size: 12px;
+    textarea { min-height: 120px; padding: 10px 12px; resize: vertical; }
+    label { display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
+    .topbar { background: #c41e3a; height: 4px; width: 100%; }
+    .site-header {
+      background: #111; color: #fff; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .meta {
-      font-size: 10px;
-      color: #334155;
-      margin-bottom: 4px;
-      line-height: 1.2;
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+    .logo-icon {
+      width: 32px; height: 32px; background: #e31c25; border-radius: 50%;
+      display: grid; place-items: center; font-size: 14px;
     }
-    .row {
-      font-size: 11px;
-      margin: 1.5px 0;
-      line-height: 1.22;
+    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-btns a {
+      border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff;
+      padding: 6px 12px; border-radius: 20px; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 5px;
     }
-    .candidate-box {
-      margin-top: 5px;
-      padding: 4px 6px;
-      border-top: 1px dashed #64748b;
-      background: #f8fafc;
-      font-size: 10.5px;
-      line-height: 1.22;
+    .header-btns .green { background: var(--g); border-color: var(--g); }
+    .sec-nav {
+      background: #fff; border-bottom: 1px solid var(--line);
+      padding: 8px 12px; overflow-x: auto;
     }
+    .sec-nav ul {
+      list-style: none; display: flex; gap: 4px; justify-content: center;
+      min-width: max-content; margin: 0 auto;
+    }
+    .sec-nav a {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 12px; font-size: 12px; color: var(--mut);
+      border-radius: 8px; min-width: 70px;
+    }
+    .sec-nav a svg { width: 22px; height: 22px; }
+    .sec-nav a.active { color: var(--g); font-weight: 600; border-bottom: 2px solid var(--g); }
+    .green-banner {
+      background: var(--g); color: #fff; text-align: center;
+      padding: 8px 12px; font-size: 14px;
+    }
+    .green-banner strong { color: #ffd700; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; }
+    .pagehead { padding: 12px 0 8px; }
+    .pagehead .eyebrow { color: var(--g); font-size: 14px; font-weight: 500; }
+    .pagehead h1 { font-size: 28px; font-weight: 700; margin-top: 4px; }
+    .pagehead h1 .acc { color: var(--g); }
+    .wzs {
+      list-style: none; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 4px; margin: 18px 0 16px; padding: 0;
+    }
+    .wzs button {
+      width: 100%; border: 0; background: none; font: inherit; font-size: 13px;
+      line-height: 1.3; color: var(--mut); display: grid; justify-items: center;
+      gap: 4px; padding: 0; cursor: pointer;
+    }
+    .wzs i {
+      font-style: normal; width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center; font-weight: 700; font-size: 18px;
+      background: #e4e9e6; color: #46534d;
+    }
+    .wzs .on { color: var(--gd); font-weight: 700; }
+    .wzs .on i { background: var(--r); color: #fff; }
+    .wzs .done i { background: var(--g); color: #fff; }
+    .form-box {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.04);
+    }
+    .form-box h3 {
+      font-size: 20px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    }
+    .form-box h3 i {
+      font-style: normal; width: 32px; height: 32px; border-radius: 8px;
+      background: var(--gl); color: var(--gd); display: grid; place-items: center;
+      font-weight: 700; font-size: 16px;
+    }
+    .listen-btn {
+      display: inline-flex; align-items: center; gap: 6px; background: #fff;
+      border: 2px solid #e0a800; color: #9a5b00; padding: 6px 14px;
+      border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 16px;
+    }
+    .drop {
+      border: 3px dashed var(--g); border-radius: 18px; background: var(--gl);
+      padding: 28px 16px; text-align: center; display: grid; gap: 8px;
+      justify-items: center; cursor: pointer; transition: background .2s; position: relative;
+    }
+    .drop:hover, .drop.on { background: #c9e8d6; }
+    .drop .icon { font-size: 36px; color: var(--g); line-height: 1; }
+    .drop b { font-size: 18px; color: var(--ink); }
+    .drop span { font-size: 14px; color: var(--mut); max-width: 320px; }
+    .drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .privacy {
+      display: flex; align-items: center; gap: 6px; font-size: 13px;
+      color: var(--mut); margin-top: 12px;
+    }
+    .tabs {
+      display: flex; gap: 6px; margin: 14px 0 12px; flex-wrap: wrap;
+    }
+    .tabs button {
+      padding: 8px 14px; border: 2px solid var(--line); border-radius: 10px;
+      background: #fff; font-size: 14px; font-weight: 600; color: var(--mut);
+    }
+    .tabs button.active {
+      border-color: var(--g); background: var(--gl); color: var(--gd);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .stat {
+      background: var(--gl); border-radius: 10px; padding: 10px 14px;
+      font-weight: 600; font-size: 15px; margin: 12px 0; color: var(--gd);
+    }
+    .stat.error { background: #fde8ea; color: var(--r); }
+    .tbl-wrap {
+      overflow: auto; border-radius: 12px; border: 1px solid var(--line);
+      max-height: 320px; background: #fff; margin-top: 12px;
+    }
+    .tbl-wrap table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    .tbl-wrap th, .tbl-wrap td {
+      padding: 7px 10px; border-bottom: 1px solid var(--line);
+      text-align: left; white-space: nowrap;
+    }
+    .tbl-wrap th { background: var(--gl); position: sticky; top: 0; font-weight: 600; }
+    .next-btn {
+      display: block; width: 100%; margin-top: 18px; background: var(--g);
+      color: #fff; border: 0; border-radius: 12px; padding: 14px 20px;
+      font-size: 17px; font-weight: 600; text-align: center;
+    }
+    .next-btn:hover { background: var(--gd); }
+    .next-btn:disabled { background: #a0b5ab; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-row .next-btn { flex: 1; }
+    .btn-outline {
+      background: #fff !important; color: var(--g) !important;
+      border: 2px solid var(--g) !important;
+    }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+    .field-grid { display: grid; gap: 14px; margin-top: 10px; }
+    .symbol-grid {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
+    }
+    .symbol-grid button {
+      padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px;
+      background: #fff; font-size: 15px; display: flex; align-items: center; gap: 6px;
+    }
+    .symbol-grid button.selected {
+      border-color: var(--g); background: var(--gl); font-weight: 700;
+    }
+    .design-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px; margin-top: 10px;
+    }
+    .design-card {
+      border: 2px solid var(--line); border-radius: 12px; padding: 10px;
+      text-align: center; cursor: pointer; background: #fff;
+    }
+    .design-card.selected { border-color: var(--g); background: var(--gl); }
+    .design-preview {
+      height: 90px; background: #fff; border: 1px solid #ccc; border-radius: 6px;
+      margin-bottom: 6px; display: grid; place-items: center; font-size: 11px;
+      color: #555; overflow: hidden; padding: 4px;
+    }
+    .sork {
+      border: 2px solid var(--g); border-radius: 14px; padding: 16px;
+      margin-top: 28px; background: #fff;
+    }
+    .sork h2 { font-size: 18px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+    .sork p { margin: 0 0 12px; font-size: 14px; color: var(--mut); }
+    .sb {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;
+    }
+    .sb a {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 8px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      min-height: 48px; text-align: center; border: 1.5px solid var(--line);
+      background: #fff; color: var(--ink);
+    }
+    .sb a.primary { background: var(--g); color: #fff; border-color: var(--g); }
+    .site-footer {
+      background: #111; color: #fff; text-align: center; padding: 24px 16px; margin-top: 40px;
+    }
+    .site-footer .logo { justify-content: center; margin-bottom: 8px; }
+    .site-footer p { font-size: 13px; color: #aaa; }
+    .hint { font-size: 13px; color: var(--mut); font-weight: 400; margin-top: 2px; }
 
-    @page {
-      size: A4 portrait;
-      margin: 6mm;
-    }
+    #print-area { display: none; }
     @media print {
-      .controls, .info { display: none !important; }
-      body { background: #fff; margin: 0; padding: 0; }
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 4mm;
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        display: block !important;
+        position: absolute; left: 0; top: 0; width: 100%;
+      }
+      .slip-page {
+        page-break-after: always;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 6px;
       }
       .slip {
-        height: 52mm;              /* প্রতি A4 পেজে ৫ সারি = ১০টি স্লিপ */
-        border: 1px dashed #333;
-        border-radius: 0;
-        padding: 3mm 3.5mm;
-        page-break-inside: avoid;
-        break-inside: avoid;
+        border: 1.5px solid #000;
+        padding: 6px 8px;
+        font-size: 10pt;
+        line-height: 1.25;
+        height: 2.6in;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
       }
-      .slip-top { font-size: 10.5px; padding-bottom: 2px; margin-bottom: 2px; }
-      .meta { font-size: 8.6px; margin-bottom: 2px; line-height: 1.15; }
-      .row { font-size: 9.5px; margin: 0.8px 0; line-height: 1.18; }
-      .candidate-box { font-size: 9px; padding: 2.5px 4px; margin-top: 2px; }
+      .slip .sh {
+        display: flex; justify-content: space-between;
+        border-bottom: 1.5px solid #000; padding-bottom: 2px; margin-bottom: 4px;
+        font-weight: 700; font-size: 9pt;
+      }
+      .slip .sbod { flex: 1; display: grid; gap: 1px; }
+      .slip .sbod div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .slip .sbod b { font-weight: 700; }
+      .slip .scand {
+        border-top: 1px solid #000; margin-top: 4px; padding-top: 3px;
+        text-align: center; font-weight: 700;
+      }
+      .slip .sfoot {
+        font-size: 7.5pt; margin-top: 2px; color: #333;
+        border-top: 1px dotted #000; padding-top: 2px;
+      }
+    }
+    @media (max-width: 600px) {
+      .pagehead h1 { font-size: 24px; }
+      .wzs i { width: 34px; height: 34px; font-size: 16px; }
     }
   </style>
 </head>
 <body>
-  <div class="controls">
-    <input id="searchInput" placeholder="নাম, ভোটার নং, ক্রমিক বা ঠিকানা..." />
-    <input id="candidateName" placeholder="প্রার্থীর নাম (কাস্টম)" />
-    <input id="symbolName" placeholder="প্রতীক / পদ (কাস্টম)" />
-    <input id="electionDate" placeholder="নির্বাচনের তারিখ (কাস্টম)" />
-    <input type="file" id="jsonFile" accept=".json" title="voters.json লোড করুন" />
-    <button id="autoSerialBtn" class="secondary">অটো সিরিয়াল (সব দেখাও)</button>
-    <button onclick="window.print()">প্রিন্ট / PDF (A4 - ১০টি)</button>
+
+<div class="topbar"></div>
+
+<header class="site-header">
+  <a href="#" class="logo">
+    <span class="logo-icon">📄</span>
+    ভোট প্রচার
+  </a>
+  <div class="header-btns">
+    <a href="#">📲 অ্যাপ হিসেবে রাখুন</a>
+    <a href="https://wa.me/" class="green" target="_blank">💬 হোয়াটসঅ্যাপ</a>
+    <a href="#">☰ সব কাজ</a>
   </div>
-  <div id="info" class="info">voters.json লোড করুন অথবা সরাসরি সার্চ / অটো সিরিয়াল ব্যবহার করুন।</div>
-  <div id="cards" class="grid"></div>
+</header>
 
-  <script>
-    let voters = [];
-    const customFields = ["candidateName", "symbolName", "electionDate"];
+<nav class="sec-nav">
+  <ul>
+    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>হোম</span></a></li>
+    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>প্রচার ভিডিও</span></a></li>
+    <li><a href="#" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg><span>ভোটার স্লিপ</span></a></li>
+    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg><span>ভোটার হিসাব</span></a></li>
+    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>পোস্টার ও লিফলেট</span></a></li>
+    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ভোট কবে</span></a></li>
+    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>সব কাজ</span></a></li>
+  </ul>
+</nav>
 
-    customFields.forEach(id => {
-      const el = document.getElementById(id);
-      el.value = localStorage.getItem(id) || "";
-      el.addEventListener("input", () => {
-        localStorage.setItem(id, el.value);
-        render();
-      });
-    });
+<div class="green-banner">
+  📅 ১ম ধাপের ভোট ২১ জানুয়ারি — আর <strong id="daysLeft">—</strong> · প্রতীক বরাদ্দ শীঘ্রই →
+</div>
 
-    fetch("voters.json")
-      .then(r => (r.ok ? r.json() : []))
-      .then(data => {
-        voters = data;
-        render();
-      })
-      .catch(() => {});
+<main class="wrap">
+  <header class="pagehead">
+    <div class="eyebrow">৫টি সহজ ধাপ · এক ফাইলে অনেক স্লিপ · লোকালে প্রসেস</div>
+    <h1>ভোটার স্লিপ <span class="acc">তৈরি</span></h1>
+  </header>
 
-    document.getElementById("jsonFile").addEventListener("change", async e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      voters = JSON.parse(await file.text());
-      render();
-    });
+  <ol class="wzs" id="steps">
+    <li><button type="button" data-step="1" class="on"><i>১</i>তালিকা</button></li>
+    <li><button type="button" data-step="2"><i>২</i>প্রার্থী</button></li>
+    <li><button type="button" data-step="3"><i>৩</i>ছাপাখানা</button></li>
+    <li><button type="button" data-step="4"><i>৪</i>নকশা</button></li>
+    <li><button type="button" data-step="5"><i>৫</i>ফাইল</button></li>
+  </ol>
 
-    document.getElementById("searchInput").addEventListener("input", render);
-    document.getElementById("autoSerialBtn").addEventListener("click", () => {
-      document.getElementById("searchInput").value = "";
-      render();
-    });
+  <!-- STEP 1 -->
+  <div class="step-panel active" id="step1">
+    <div class="form-box">
+      <h3><i>১</i> ভোটার তালিকা দিন</h3>
+      <button type="button" class="listen-btn" onclick="speak('ভোটার তালিকা দিন। এক্সেল বা সিএসভি ফাইল আপলোড করুন, অথবা টেক্সট পেস্ট করুন।')">🔊 শুনুন</button>
 
-    function render() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cand = document.getElementById("candidateName").value.trim();
-      const sym = document.getElementById("symbolName").value.trim();
-      const edate = document.getElementById("electionDate").value.trim();
+      <div class="tabs">
+        <button type="button" class="active" data-tab="file">📄 ফাইল আপলোড</button>
+        <button type="button" data-tab="paste">📋 টেক্সট পেস্ট</button>
+        <button type="button" data-tab="manual">✍️ হাতে লিখুন</button>
+      </div>
 
-      const list = q
-        ? voters.filter(v =>
-            [v.serial, v.name, v.voter_no, v.father, v.mother, v.address, v.union, v.area]
-              .some(x => (x || "").toLowerCase().includes(q))
-          )
-        : voters;
-
-      document.getElementById("info").textContent = q
-        ? `সার্চ ফলাফল: ${list.length} জন`
-        : `অটো সিরিয়াল মোড: মোট ${list.length} জন (প্রিন্টে প্রতি A4 পেজে ১০টি)`;
-
-      document.getElementById("cards").innerHTML = list.map(v => `
-        <div class="slip">
-          <div>
-            <div class="slip-top">
-              <span>ক্রমিক: ${v.serial || ""}</span>
-              <span>ভোটার নং: ${v.voter_no || ""}</span>
-            </div>
-            <div class="meta">
-              জেলা: ${v.district || ""} | উপজেলা: ${v.upazila || ""} | ইউনিয়ন: ${v.union || ""}${v.ward ? ` | ওয়ার্ড: ${v.ward}` : ""}
-            </div>
-            <div class="row"><strong>নাম:</strong> ${v.name || ""}</div>
-            <div class="row"><strong>পিতা:</strong> ${v.father || ""}</div>
-            <div class="row"><strong>মাতা:</strong> ${v.mother || ""}</div>
-            <div class="row"><strong>পেশা:</strong> ${v.occupation || ""} | <strong>জন্ম:</strong> ${v.dob || ""}</div>
-            <div class="row"><strong>ঠিকানা:</strong> ${v.address || ""}</div>
-          </div>
-          <div class="candidate-box">
-            <div><strong>প্রার্থী:</strong> ${cand || "—"} ${sym ? `(${sym})` : ""}</div>
-            <div><strong>নির্বাচনের তারিখ:</strong> ${edate || "—"}</div>
-          </div>
+      <div class="tab-panel active" id="tab-file">
+        <div class="drop" id="dropzone">
+          <div class="icon">📁</div>
+          <b>এখানে চাপ দিয়ে ফাইল বেছে নিন</b>
+          <span>Excel (.xlsx, .xls) বা CSV ফাইল। নাম, পিতা/স্বামী, ঠিকানা কলাম থাকলে ভালো কাজ করে।</span>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt">
         </div>
-      `).join("");
+      </div>
+
+      <div class="tab-panel" id="tab-paste">
+        <label>
+          তালিকা পেস্ট করুন
+          <span class="hint">প্রতি লাইনে একজন: নাম | পিতা/স্বামী | ঠিকানা</span>
+          <textarea id="pasteArea" placeholder="মোঃ করিম মিয়া | আব্দুল হক | চাঁনপুর&#10;রোকেয়া বেগম | মোঃ জালাল | বাজারপাড়া"></textarea>
+        </label>
+        <button type="button" class="next-btn" style="margin-top:10px;" onclick="parsePaste()">তালিকা লোড করুন</button>
+      </div>
+
+      <div class="tab-panel" id="tab-manual">
+        <div class="field-grid">
+          <label>নাম * <input type="text" id="mName" placeholder="ভোটারের নাম"></label>
+          <label>পিতা/স্বামী <input type="text" id="mFather" placeholder="পিতা বা স্বামীর নাম"></label>
+          <label>ঠিকানা <input type="text" id="mAddr" placeholder="গ্রাম/মহল্লা"></label>
+          <label>ভোটার নং (ঐচ্ছিক) <input type="text" id="mVno" placeholder="ক্রমিক/ভোটার নম্বর"></label>
+        </div>
+        <button type="button" class="next-btn" style="margin-top:10px;" onclick="addManual()">+ তালিকায় যোগ করুন</button>
+      </div>
+
+      <p class="privacy">🔒 তালিকা আপনার ব্রাউজারেই থাকে। সার্ভারে যায় না।</p>
+
+      <div id="listStatus" class="stat" style="display:none;"></div>
+      <div class="tbl-wrap" id="voterTableWrap" style="display:none;">
+        <table>
+          <thead><tr><th>#</th><th>নাম</th><th>পিতা/স্বামী</th><th>ঠিকানা</th><th>নং</th></tr></thead>
+          <tbody id="voterTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <button type="button" class="next-btn" id="next1" onclick="goStep(2)" disabled>পরের ধাপ →</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-panel" id="step2">
+    <div class="form-box">
+      <h3><i>২</i> প্রার্থীর তথ্য</h3>
+      <button type="button" class="listen-btn" onclick="speak('প্রার্থীর নাম, পদ এবং মার্কা নির্বাচন করুন।')">🔊 শুনুন</button>
+      <div class="field-grid">
+        <label>কোন পদে? *
+          <select id="cPost">
+            <option value="চেয়ারম্যান">চেয়ারম্যান</option>
+            <option value="মেমবার">মেমবার</option>
+            <option value="মেয়র">মেয়র</option>
+            <option value="কাউন্সিলর">কাউন্সিলর</option>
+            <option value="সংসদ সদস্য">সংসদ সদস্য</option>
+            <option value="অন্যান্য">অন্যান্য</option>
+          </select>
+        </label>
+        <label>প্রার্থীর নাম *
+          <input type="text" id="cName" placeholder="প্রার্থীর পূর্ণ নাম">
+        </label>
+        <div>
+          <p style="font-weight:600; margin-bottom:6px;">মার্কা (প্রতীক) *</p>
+          <div class="symbol-grid" id="symbolGrid">
+            <button type="button" data-sym="নৌকা">🚤 নৌকা</button>
+            <button type="button" data-sym="ধানের শীষ">🌾 ধানের শীষ</button>
+            <button type="button" data-sym="হাত">✋ হাত</button>
+            <button type="button" data-sym="দাঁড়িপাল্লা">⚖️ দাঁড়িপাল্লা</button>
+            <button type="button" data-sym="লাঙ্গল">🚜 লাঙ্গল</button>
+            <button type="button" data-sym="ঘড়ি">⏰ ঘড়ি</button>
+            <button type="button" data-sym="আমছড়া">🥭 আমছড়া</button>
+            <button type="button" data-sym="অন্যান্য">➕ অন্যান্য</button>
+          </div>
+          <input type="text" id="cSymbolCustom" placeholder="কাস্টম মার্কার নাম" style="margin-top:8px; display:none;">
+        </div>
+        <label>ভোটের তারিখ (ঐচ্ছিক)
+          <input type="text" id="cDate" placeholder="যেমন: ২১ জানুয়ারি ২০২৭" value="২১ জানুয়ারি ২০২৭">
+        </label>
+        <label>স্লোগান (ঐচ্ছিক)
+          <input type="text" id="cSlogan" placeholder="যেমন: উন্নয়নের পথে এগিয়ে চলুন">
+        </label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="next-btn btn-outline" onclick="goStep(1)">← আগের</button>
+      <button type="button" class="next-btn" onclick="if(saveCandidate()) goStep(3);">পরের ধাপ →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-panel" id="step3">
+    <div class="form-box">
+      <h3><i>৩</i> কোথায় ছাপাবেন?</h3>
+      <button type="button" class="listen-btn" onclick="speak('ছাপাখানার নাম এবং মোবাইল নম্বর দিন।')">🔊 শুনুন</button>
+      <p style="font-size:14px; color:var(--mut); margin-bottom:14px;">
+        আচরণবিধি অনুযায়ী ভোটার স্লিপে ছাপাখানার নাম ও নম্বর থাকা বাধ্যতামূলক।
+      </p>
+      <div class="field-grid">
+        <label>ছাপাখানার নাম *
+          <input type="text" id="pName" placeholder="যেমন: আলোক প্রিন্টার্স">
+        </label>
+        <label>ঠিকানা (ঐচ্ছিক)
+          <input type="text" id="pAddr" placeholder="বাজার, উপজেলা">
+        </label>
+        <label>মোবাইল নম্বর *
+          <input type="tel" id="pPhone" placeholder="01XXXXXXXXX">
+        </label>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="next-btn btn-outline" onclick="goStep(2)">← আগের</button>
+      <button type="button" class="next-btn" onclick="if(savePress()) goStep(4);">পরের ধাপ →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-panel" id="step4">
+    <div class="form-box">
+      <h3><i>৪</i> নকশা বেছে নিন</h3>
+      <button type="button" class="listen-btn" onclick="speak('যে নকশা ভালো লাগে সেটি বেছে নিন।')">🔊 শুনুন</button>
+      <p style="margin-bottom:8px; font-weight:600;">আপনার স্লিপ এমন হবে:</p>
+      <div class="design-grid" id="designGrid">
+        <div class="design-card selected" data-design="classic">
+          <div class="design-preview">
+            <div style="text-align:left; width:100%; font-size:10px; line-height:1.3;">
+              <b>ভোটার স্লিপ</b><br>নাম: ———<br>পিতা: ———<br>
+              <b style="color:var(--g)">[মার্কা] মার্কায় ভোট দিন</b>
+            </div>
+          </div>
+          <small>ক্লাসিক</small>
+        </div>
+        <div class="design-card" data-design="compact">
+          <div class="design-preview">
+            <div style="text-align:center; width:100%; font-size:10px;">
+              <b>ভোটার স্লিপ</b><br>——— | ———<br><b>মার্কায় ভোট</b>
+            </div>
+          </div>
+          <small>কমপ্যাক্ট</small>
+        </div>
+        <div class="design-card" data-design="bold">
+          <div class="design-preview">
+            <div style="text-align:left; width:100%; font-size:10px; background:#111; color:#fff; padding:4px;">
+              <b>মার্কায় ভোট দিন</b>
+            </div>
+            <div style="font-size:10px; margin-top:4px;">নাম · পিতা · ঠিকানা</div>
+          </div>
+          <small>বোল্ড হেডার</small>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="next-btn btn-outline" onclick="goStep(3)">← আগের</button>
+      <button type="button" class="next-btn" onclick="goStep(5)">পরের ধাপ →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-panel" id="step5">
+    <div class="form-box">
+      <h3><i>৫</i> স্লিপের ফাইল নিন</h3>
+      <button type="button" class="listen-btn" onclick="speak('স্লিপ প্রিন্ট বা ডাউনলোড করুন।')">🔊 শুনুন</button>
+
+      <div id="summary" style="background:var(--gl); border-radius:12px; padding:14px; margin-bottom:14px; font-size:15px;"></div>
+
+      <label style="margin-bottom:10px;">
+        কতজনের স্লিপ তৈরি করবেন?
+        <select id="slipCount">
+          <option value="all">সব ভোটার</option>
+          <option value="10">প্রথম ১০ জন</option>
+          <option value="50">প্রথম ৫০ জন</option>
+          <option value="100">প্রথম ১০০ জন</option>
+        </select>
+      </label>
+
+      <button type="button" class="next-btn" onclick="generateAndPrint()">🖨️ স্লিপ প্রিন্ট করুন</button>
+      <button type="button" class="next-btn btn-outline" style="margin-top:10px;" onclick="downloadHTML()">📥 HTML ফাইল ডাউনলোড</button>
+      <p class="hint" style="margin-top:10px; text-align:center;">প্রিন্ট ডায়ালগে “Save as PDF” বেছে নিলে PDF পাবেন। পেজ সাইজ A4 রাখুন।</p>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="next-btn btn-outline" onclick="goStep(4)">← আগের</button>
+    </div>
+  </div>
+
+  <section class="sork">
+    <h2>🏛️ শুধু নিজের ভোটার তথ্য চাই? সরকারি লিংক</h2>
+    <p>ভোটার নম্বর, ক্রমিক নম্বর ও ভোটকেন্দ্র সরাসরি নির্বাচন কমিশন থেকে দেখুন — ফ্রি।</p>
+    <div class="sb">
+      <a href="https://play.google.com/store/apps/details?id=com.electioncommissionsecretariat.sembd" class="primary" target="_blank" rel="noopener">📲 ইসির অ্যাপ নামান</a>
+      <a href="tel:105">📞 ১০৫-এ কল</a>
+      <a href="https://www.ecs.gov.bd/" target="_blank" rel="noopener">🌐 ইসির ওয়েবসাইট</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="logo"><span class="logo-icon">📄</span> ভোট প্রচার</div>
+  <p>প্রার্থীদের জন্য ভোটার স্লিপ টুল · ডেটা আপনার ব্রাউজারেই থাকে</p>
+</footer>
+
+<div id="print-area"></div>
+
+<script>
+  let voters = [];
+  let candidate = { post: 'চেয়ারম্যান', name: '', symbol: 'নৌকা', date: '২১ জানুয়ারি ২০২৭', slogan: '' };
+  let press = { name: '', addr: '', phone: '' };
+  let design = 'classic';
+
+  (function() {
+    const target = new Date('2027-01-21');
+    const now = new Date();
+    const diff = Math.ceil((target - now) / 86400000);
+    document.getElementById('daysLeft').textContent = diff > 0 ? diff + ' দিন' : 'আজ/পার';
+  })();
+
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  function goStep(n) {
+    if (n >= 2 && voters.length === 0) {
+      alert('আগে ভোটার তালিকা দিন (স্টেপ ১)।');
+      return;
     }
-  </script>
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    document.querySelectorAll('.wzs button').forEach((btn, i) => {
+      btn.classList.remove('on', 'done');
+      if (i + 1 < n) btn.classList.add('done');
+      if (i + 1 === n) btn.classList.add('on');
+    });
+    if (n === 5) updateSummary();
+    document.getElementById('steps').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.querySelectorAll('.wzs button').forEach(btn => {
+    btn.addEventListener('click', () => goStep(parseInt(btn.dataset.step)));
+  });
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('on'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('on'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('on');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    const name = file.name.toLowerCase();
+    dropzone.querySelector('b').textContent = file.name;
+    dropzone.querySelector('span').textContent = 'লোড হচ্ছে...';
+    dropzone.style.background = '#c9e8d6';
+
+    if (name.endsWith('.csv') || name.endsWith('.txt')) {
+      const reader = new FileReader();
+      reader.onload = e => parseCSVText(e.target.result);
+      reader.readAsText(file, 'UTF-8');
+    } else if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          parseRows(rows);
+        } catch (err) {
+          showStatus('ফাইল পড়তে সমস্যা: ' + err.message, true);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
+      showStatus('শুধু Excel বা CSV সাপোর্ট করে।', true);
+    }
+  }
+
+  function parseCSVText(text) {
+    const lines = text.split(/\r?\n/).filter(l => l.trim());
+    const rows = lines.map(l => {
+      if (l.includes('\t')) return l.split('\t');
+      if (l.includes('|')) return l.split('|').map(s => s.trim());
+      if (l.includes(',')) return l.split(',').map(s => s.trim());
+      return [l.trim()];
+    });
+    parseRows(rows);
+  }
+
+  function parseRows(rows) {
+    if (!rows.length) {
+      showStatus('ফাইলে কোনো ডাটা নেই।', true);
+      return;
+    }
+    let start = 0;
+    const first = rows[0].map(c => String(c).toLowerCase());
+    const headerHints = ['নাম', 'name', 'পিতা', 'father', 'ঠিকানা', 'address', 'ভোটার', 'voter', 'ক্রমিক'];
+    if (first.some(c => headerHints.some(h => c.includes(h)))) start = 1;
+
+    voters = [];
+    for (let i = start; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || !r.length) continue;
+      const name = String(r[0] || '').trim();
+      if (!name || name.length < 2) continue;
+      voters.push({
+        name,
+        father: String(r[1] || '').trim(),
+        address: String(r[2] || '').trim(),
+        vno: String(r[3] || '').trim()
+      });
+    }
+    if (voters.length === 0) {
+      showStatus('কোনো ভোটার পাওয়া যায়নি। কলাম: নাম, পিতা, ঠিকানা', true);
+      return;
+    }
+    renderVoterTable();
+    showStatus(voters.length + ' জন ভোটার লোড হয়েছে।', false);
+    document.getElementById('next1').disabled = false;
+    saveState();
+  }
+
+  function parsePaste() {
+    const text = document.getElementById('pasteArea').value.trim();
+    if (!text) { alert('কিছু পেস্ট করুন।'); return; }
+    parseCSVText(text);
+  }
+
+  function addManual() {
+    const name = document.getElementById('mName').value.trim();
+    if (!name) { alert('নাম দিন।'); return; }
+    voters.push({
+      name,
+      father: document.getElementById('mFather').value.trim(),
+      address: document.getElementById('mAddr').value.trim(),
+      vno: document.getElementById('mVno').value.trim()
+    });
+    document.getElementById('mName').value = '';
+    document.getElementById('mFather').value = '';
+    document.getElementById('mAddr').value = '';
+    document.getElementById('mVno').value = '';
+    renderVoterTable();
+    showStatus(voters.length + ' জন ভোটার আছে।', false);
+    document.getElementById('next1').disabled = false;
+    saveState();
+  }
+
+  function renderVoterTable() {
+    const wrap = document.getElementById('voterTableWrap');
+    const tbody = document.getElementById('voterTableBody');
+    wrap.style.display = 'block';
+    tbody.innerHTML = voters.map((v, i) =>
+      '<tr><td>' + (i+1) + '</td><td>' + esc(v.name) + '</td><td>' + esc(v.father) + '</td><td>' + esc(v.address) + '</td><td>' + esc(v.vno) + '</td></tr>'
+    ).join('');
+  }
+
+  function showStatus(msg, isError) {
+    const el = document.getElementById('listStatus');
+    el.style.display = 'block';
+    el.textContent = msg;
+    el.className = 'stat' + (isError ? ' error' : '');
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+
+  document.querySelectorAll('#symbolGrid button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#symbolGrid button').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      candidate.symbol = btn.dataset.sym;
+      document.getElementById('cSymbolCustom').style.display = btn.dataset.sym === 'অন্যান্য' ? 'block' : 'none';
+    });
+  });
+  document.querySelector('#symbolGrid button').classList.add('selected');
+
+  function saveCandidate() {
+    candidate.post = document.getElementById('cPost').value;
+    candidate.name = document.getElementById('cName').value.trim();
+    candidate.date = document.getElementById('cDate').value.trim();
+    candidate.slogan = document.getElementById('cSlogan').value.trim();
+    const custom = document.getElementById('cSymbolCustom');
+    if (candidate.symbol === 'অন্যান্য' && custom.value.trim()) {
+      candidate.symbol = custom.value.trim();
+    }
+    if (!candidate.name) {
+      alert('প্রার্থীর নাম দিন।');
+      return false;
+    }
+    saveState();
+    return true;
+  }
+
+  function savePress() {
+    press.name = document.getElementById('pName').value.trim();
+    press.addr = document.getElementById('pAddr').value.trim();
+    press.phone = document.getElementById('pPhone').value.trim();
+    if (!press.name || !press.phone) {
+      alert('ছাপাখানার নাম ও মোবাইল নম্বর দিন।');
+      return false;
+    }
+    saveState();
+    return true;
+  }
+
+  document.querySelectorAll('.design-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.design-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      design = card.dataset.design;
+      saveState();
+    });
+  });
+
+  function updateSummary() {
+    document.getElementById('summary').innerHTML =
+      '<b>' + voters.length + '</b> জন ভোটার<br>' +
+      'প্রার্থী: <b>' + esc(candidate.name || '—') + '</b> (' + esc(candidate.post) + ') · মার্কা: <b>' + esc(candidate.symbol) + '</b><br>' +
+      'ছাপাখানা: <b>' + esc(press.name || '—') + '</b> · ' + esc(press.phone || '');
+  }
+
+  function getSelectedVoters() {
+    const val = document.getElementById('slipCount').value;
+    if (val === 'all') return voters;
+    return voters.slice(0, parseInt(val));
+  }
+
+  function buildSlipHTML(list) {
+    let html = '';
+    for (let i = 0; i < list.length; i += 2) {
+      html += '<div class="slip-page">';
+      html += oneSlip(list[i], i + 1);
+      if (list[i + 1]) html += oneSlip(list[i + 1], i + 2);
+      else html += '<div class="slip" style="border:none;"></div>';
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function oneSlip(v, idx) {
+    const pressLine = [press.name, press.addr, press.phone].filter(Boolean).join(' · ');
+    const today = new Date().toLocaleDateString('bn-BD');
+    if (design === 'bold') {
+      return '<div class="slip">' +
+        '<div class="scand" style="background:#111;color:#fff;margin:-6px -8px 6px;padding:6px 8px;border:0;">' +
+        esc(candidate.symbol) + ' মার্কায় ভোট দিন</div>' +
+        '<div class="sbod">' +
+        '<div><b>নাম:</b> ' + esc(v.name) + '</div>' +
+        '<div><b>পিতা/স্বামী:</b> ' + esc(v.father) + '</div>' +
+        '<div><b>ঠিকানা:</b> ' + esc(v.address) + '</div>' +
+        (v.vno ? '<div><b>নং:</b> ' + esc(v.vno) + '</div>' : '') +
+        (candidate.date ? '<div><b>ভোটের তারিখ:</b> ' + esc(candidate.date) + '</div>' : '') +
+        '</div>' +
+        '<div class="scand">' + esc(candidate.name) + ' · ' + esc(candidate.post) + '</div>' +
+        (candidate.slogan ? '<div style="text-align:center;font-size:8pt;">' + esc(candidate.slogan) + '</div>' : '') +
+        '<div class="sfoot">মুদ্রণ: ' + esc(pressLine) + ' · ' + today + ' · ক্রমিক ' + idx + '</div></div>';
+    }
+    return '<div class="slip">' +
+      '<div class="sh"><span>ভোটার স্লিপ</span><span>ক্রমিক: ' + idx + '</span></div>' +
+      '<div class="sbod">' +
+      '<div><b>নাম:</b> ' + esc(v.name) + '</div>' +
+      '<div><b>পিতা/স্বামী:</b> ' + esc(v.father) + '</div>' +
+      '<div><b>ঠিকানা:</b> ' + esc(v.address) + '</div>' +
+      (v.vno ? '<div><b>নং:</b> ' + esc(v.vno) + '</div>' : '') +
+      (candidate.date ? '<div><b>ভোটের তারিখ:</b> ' + esc(candidate.date) + '</div>' : '') +
+      '</div>' +
+      '<div class="scand">' + esc(candidate.symbol) + ' মার্কায় ভোট দিন<br>' + esc(candidate.name) + '</div>' +
+      (candidate.slogan ? '<div style="text-align:center;font-size:8pt;margin-top:2px;">' + esc(candidate.slogan) + '</div>' : '') +
+      '<div class="sfoot">মুদ্রণ: ' + esc(pressLine) + ' · তারিখ: ' + today + '</div></div>';
+  }
+
+  function generateAndPrint() {
+    if (!saveCandidate() || !savePress()) return;
+    const list = getSelectedVoters();
+    if (!list.length) { alert('কোনো ভোটার নেই।'); return; }
+    document.getElementById('print-area').innerHTML = buildSlipHTML(list);
+    setTimeout(() => window.print(), 200);
+  }
+
+  function downloadHTML() {
+    if (!saveCandidate() || !savePress()) return;
+    const list = getSelectedVoters();
+    if (!list.length) { alert('কোনো ভোটার নেই।'); return; }
+    const content = '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>ভোটার স্লিপ</title>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">' +
+      '<style>body{font-family:"Hind Siliguri",sans-serif;margin:0;padding:8px;}' +
+      '.slip-page{display:grid;grid-template-columns:1fr 1fr;gap:8px;page-break-after:always;margin-bottom:12px;}' +
+      '.slip{border:1.5px solid #000;padding:8px;font-size:11pt;line-height:1.3;min-height:2.4in;}' +
+      '.sh{display:flex;justify-content:space-between;border-bottom:1.5px solid #000;padding-bottom:3px;margin-bottom:6px;font-weight:700;}' +
+      '.sbod{display:grid;gap:2px;}.scand{border-top:1px solid #000;margin-top:6px;padding-top:4px;text-align:center;font-weight:700;}' +
+      '.sfoot{font-size:8pt;margin-top:4px;border-top:1px dotted #000;padding-top:3px;}' +
+      '@media print{.slip-page{page-break-after:always;}}</style></head><body>' + buildSlipHTML(list) +
+      '<script>window.onload=function(){window.print()}<\\/script></body></html>';
+    const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'voter-slips.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function speak(text) {
+    if (!window.speechSynthesis) { alert(text); return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'bn-BD';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('vs_data', JSON.stringify({ voters: voters, candidate: candidate, press: press, design: design }));
+    } catch (e) {}
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem('vs_data');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.voters && d.voters.length) {
+        voters = d.voters;
+        renderVoterTable();
+        showStatus(voters.length + ' জন ভোটার (সেভ করা) লোড হয়েছে।', false);
+        document.getElementById('next1').disabled = false;
+      }
+      if (d.candidate) {
+        candidate = d.candidate;
+        document.getElementById('cPost').value = candidate.post || 'চেয়ারম্যান';
+        document.getElementById('cName').value = candidate.name || '';
+        document.getElementById('cDate').value = candidate.date || '';
+        document.getElementById('cSlogan').value = candidate.slogan || '';
+      }
+      if (d.press) {
+        press = d.press;
+        document.getElementById('pName').value = press.name || '';
+        document.getElementById('pAddr').value = press.addr || '';
+        document.getElementById('pPhone').value = press.phone || '';
+      }
+      if (d.design) {
+        design = d.design;
+        document.querySelectorAll('.design-card').forEach(c => {
+          c.classList.toggle('selected', c.dataset.design === design);
+        });
+      }
+    } catch (e) {}
+  }
+  loadState();
+</script>
 </body>
 </html>
