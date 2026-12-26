@@ -1,444 +1,281 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ভোটার স্লিপ তৈরি | ভোট প্রচার</title>
-  <meta name="description" content="ভোটার তালিকা (Excel, CSV) দিন — ভোটার স্লিপ তৈরি ও প্রিন্ট করুন।">
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <style>
-    :root {
-      --g: #006a4e;
-      --gd: #00513b;
-      --gl: #e8f3ee;
-      --r: #d9213a;
-      --line: #d5dcd8;
-      --bg: #f6f7f6;
-      --mut: #5c6862;
-      --ink: #1b2420;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
-      background: #fff;
-      color: var(--ink);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-    a { color: inherit; text-decoration: none; }
-    button, input, select, textarea { font-family: inherit; }
-    button { cursor: pointer; }
-    input, select, textarea {
-      min-height: 46px;
-      border: 2px solid var(--line);
-      border-radius: 10px;
-      padding: 0 12px;
-      font-size: 16px;
-      width: 100%;
-      background: #fff;
-    }
-    textarea { min-height: 120px; padding: 10px 12px; resize: vertical; }
-    label { display: grid; gap: 4px; font-weight: 600; font-size: 15px; }
-    .topbar { background: #c41e3a; height: 4px; width: 100%; }
-    .site-header {
-      background: #111; color: #fff; padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
-    .logo-icon {
-      width: 32px; height: 32px; background: #e31c25; border-radius: 50%;
-      display: grid; place-items: center; font-size: 14px;
-    }
-    .header-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-    .header-btns a {
-      border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff;
-      padding: 6px 12px; border-radius: 20px; font-size: 13px;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .header-btns .green { background: var(--g); border-color: var(--g); }
-    .sec-nav {
-      background: #fff; border-bottom: 1px solid var(--line);
-      padding: 8px 12px; overflow-x: auto;
-    }
-    .sec-nav ul {
-      list-style: none; display: flex; gap: 4px; justify-content: center;
-      min-width: max-content; margin: 0 auto;
-    }
-    .sec-nav a {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      padding: 6px 12px; font-size: 12px; color: var(--mut);
-      border-radius: 8px; min-width: 70px;
-    }
-    .sec-nav a svg { width: 22px; height: 22px; }
-    .sec-nav a.active { color: var(--g); font-weight: 600; border-bottom: 2px solid var(--g); }
-    .green-banner {
-      background: var(--g); color: #fff; text-align: center;
-      padding: 8px 12px; font-size: 14px;
-    }
-    .green-banner strong { color: #ffd700; }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; }
-    .pagehead { padding: 12px 0 8px; }
-    .pagehead .eyebrow { color: var(--g); font-size: 14px; font-weight: 500; }
-    .pagehead h1 { font-size: 28px; font-weight: 700; margin-top: 4px; }
-    .pagehead h1 .acc { color: var(--g); }
-    .wzs {
-      list-style: none; display: grid; grid-template-columns: repeat(5, 1fr);
-      gap: 4px; margin: 18px 0 16px; padding: 0;
-    }
-    .wzs button {
-      width: 100%; border: 0; background: none; font: inherit; font-size: 13px;
-      line-height: 1.3; color: var(--mut); display: grid; justify-items: center;
-      gap: 4px; padding: 0; cursor: pointer;
-    }
-    .wzs i {
-      font-style: normal; width: 38px; height: 38px; border-radius: 50%;
-      display: grid; place-items: center; font-weight: 700; font-size: 18px;
-      background: #e4e9e6; color: #46534d;
-    }
-    .wzs .on { color: var(--gd); font-weight: 700; }
-    .wzs .on i { background: var(--r); color: #fff; }
-    .wzs .done i { background: var(--g); color: #fff; }
-    .form-box {
-      background: #fff; border: 1px solid var(--line); border-radius: 16px;
-      padding: 18px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.04);
-    }
-    .form-box h3 {
-      font-size: 20px; display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
-    }
-    .form-box h3 i {
-      font-style: normal; width: 32px; height: 32px; border-radius: 8px;
-      background: var(--gl); color: var(--gd); display: grid; place-items: center;
-      font-weight: 700; font-size: 16px;
-    }
-    .listen-btn {
-      display: inline-flex; align-items: center; gap: 6px; background: #fff;
-      border: 2px solid #e0a800; color: #9a5b00; padding: 6px 14px;
-      border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 16px;
-    }
-    .drop {
-      border: 3px dashed var(--g); border-radius: 18px; background: var(--gl);
-      padding: 28px 16px; text-align: center; display: grid; gap: 8px;
-      justify-items: center; cursor: pointer; transition: background .2s; position: relative;
-    }
-    .drop:hover, .drop.on { background: #c9e8d6; }
-    .drop .icon { font-size: 36px; color: var(--g); line-height: 1; }
-    .drop b { font-size: 18px; color: var(--ink); }
-    .drop span { font-size: 14px; color: var(--mut); max-width: 320px; }
-    .drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-    .privacy {
-      display: flex; align-items: center; gap: 6px; font-size: 13px;
-      color: var(--mut); margin-top: 12px;
-    }
-    .tabs {
-      display: flex; gap: 6px; margin: 14px 0 12px; flex-wrap: wrap;
-    }
-    .tabs button {
-      padding: 8px 14px; border: 2px solid var(--line); border-radius: 10px;
-      background: #fff; font-size: 14px; font-weight: 600; color: var(--mut);
-    }
-    .tabs button.active {
-      border-color: var(--g); background: var(--gl); color: var(--gd);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .stat {
-      background: var(--gl); border-radius: 10px; padding: 10px 14px;
-      font-weight: 600; font-size: 15px; margin: 12px 0; color: var(--gd);
-    }
-    .stat.error { background: #fde8ea; color: var(--r); }
-    .tbl-wrap {
-      overflow: auto; border-radius: 12px; border: 1px solid var(--line);
-      max-height: 320px; background: #fff; margin-top: 12px;
-    }
-    .tbl-wrap table { border-collapse: collapse; width: 100%; font-size: 14px; }
-    .tbl-wrap th, .tbl-wrap td {
-      padding: 7px 10px; border-bottom: 1px solid var(--line);
-      text-align: left; white-space: nowrap;
-    }
-    .tbl-wrap th { background: var(--gl); position: sticky; top: 0; font-weight: 600; }
-    .next-btn {
-      display: block; width: 100%; margin-top: 18px; background: var(--g);
-      color: #fff; border: 0; border-radius: 12px; padding: 14px 20px;
-      font-size: 17px; font-weight: 600; text-align: center;
-    }
-    .next-btn:hover { background: var(--gd); }
-    .next-btn:disabled { background: #a0b5ab; cursor: not-allowed; }
-    .btn-row { display: flex; gap: 10px; margin-top: 18px; }
-    .btn-row .next-btn { flex: 1; }
-    .btn-outline {
-      background: #fff !important; color: var(--g) !important;
-      border: 2px solid var(--g) !important;
-    }
-    .step-panel { display: none; }
-    .step-panel.active { display: block; }
-    .field-grid { display: grid; gap: 14px; margin-top: 10px; }
-    .symbol-grid {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
-    }
-    .symbol-grid button {
-      padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px;
-      background: #fff; font-size: 15px; display: flex; align-items: center; gap: 6px;
-    }
-    .symbol-grid button.selected {
-      border-color: var(--g); background: var(--gl); font-weight: 700;
-    }
-    .design-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 12px; margin-top: 10px;
-    }
-    .design-card {
-      border: 2px solid var(--line); border-radius: 12px; padding: 10px;
-      text-align: center; cursor: pointer; background: #fff;
-    }
-    .design-card.selected { border-color: var(--g); background: var(--gl); }
-    .design-preview {
-      height: 90px; background: #fff; border: 1px solid #ccc; border-radius: 6px;
-      margin-bottom: 6px; display: grid; place-items: center; font-size: 11px;
-      color: #555; overflow: hidden; padding: 4px;
-    }
-    .sork {
-      border: 2px solid var(--g); border-radius: 14px; padding: 16px;
-      margin-top: 28px; background: #fff;
-    }
-    .sork h2 { font-size: 18px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
-    .sork p { margin: 0 0 12px; font-size: 14px; color: var(--mut); }
-    .sb {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;
-    }
-    .sb a {
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 8px; border-radius: 10px; font-size: 14px; font-weight: 600;
-      min-height: 48px; text-align: center; border: 1.5px solid var(--line);
-      background: #fff; color: var(--ink);
-    }
-    .sb a.primary { background: var(--g); color: #fff; border-color: var(--g); }
-    .site-footer {
-      background: #111; color: #fff; text-align: center; padding: 24px 16px; margin-top: 40px;
-    }
-    .site-footer .logo { justify-content: center; margin-bottom: 8px; }
-    .site-footer p { font-size: 13px; color: #aaa; }
-    .hint { font-size: 13px; color: var(--mut); font-weight: 400; margin-top: 2px; }
-
-    #print-area { display: none; }
-    @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        display: block !important;
-        position: absolute; left: 0; top: 0; width: 100%;
-      }
-      .slip-page {
-        page-break-after: always;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        padding: 6px;
-      }
-      .slip {
-        border: 1.5px solid #000;
-        padding: 6px 8px;
-        font-size: 10pt;
-        line-height: 1.25;
-        height: 2.6in;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-      }
-      .slip .sh {
-        display: flex; justify-content: space-between;
-        border-bottom: 1.5px solid #000; padding-bottom: 2px; margin-bottom: 4px;
-        font-weight: 700; font-size: 9pt;
-      }
-      .slip .sbod { flex: 1; display: grid; gap: 1px; }
-      .slip .sbod div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .slip .sbod b { font-weight: 700; }
-      .slip .scand {
-        border-top: 1px solid #000; margin-top: 4px; padding-top: 3px;
-        text-align: center; font-weight: 700;
-      }
-      .slip .sfoot {
-        font-size: 7.5pt; margin-top: 2px; color: #333;
-        border-top: 1px dotted #000; padding-top: 2px;
-      }
-    }
-    @media (max-width: 600px) {
-      .pagehead h1 { font-size: 24px; }
-      .wzs i { width: 34px; height: 34px; font-size: 16px; }
-    }
-  </style>
-</head>
-<body>
-
-<div class="topbar"></div>
-
-<header class="site-header">
-  <a href="#" class="logo">
-    <span class="logo-icon">📄</span>
-    ভোট প্রচার
-  </a>
-  <div class="header-btns">
-    <a href="#">📲 অ্যাপ হিসেবে রাখুন</a>
-    <a href="https://wa.me/" class="green" target="_blank">💬 হোয়াটসঅ্যাপ</a>
-    <a href="#">☰ সব কাজ</a>
-  </div>
-</header>
-
-<nav class="sec-nav">
-  <ul>
-    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>হোম</span></a></li>
-    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>প্রচার ভিডিও</span></a></li>
-    <li><a href="#" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg><span>ভোটার স্লিপ</span></a></li>
-    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg><span>ভোটার হিসাব</span></a></li>
-    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>পোস্টার ও লিফলেট</span></a></li>
-    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ভোট কবে</span></a></li>
-    <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>সব কাজ</span></a></li>
-  </ul>
-</nav>
-
-<div class="green-banner">
-  📅 ১ম ধাপের ভোট ২১ জানুয়ারি — আর <strong id="daysLeft">—</strong> · প্রতীক বরাদ্দ শীঘ্রই →
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ভোটার স্লিপ তৈরি | ভোট প্রচার</title>
+    <meta name="description" content="ভোটার তালিকা (Excel, CSV বা ইসির PDF) দিন — নাম বা নম্বর দিয়ে ভোটার খুঁজুন, কয়েক রকম নকশায় সাদা-কালো ভোটার স্লিপ প্রিন্ট বা শেয়ার করুন। ফ্রি, তথ্য আপনার মোবাইলেই থাকে।">
+    <link rel="icon" href="https://voteprochar.com/assets/icons/icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Copied from https://voteprochar.com/slip with Sitepeel (sitepeel.dev). Scripts and embedded frames are not included. -->
+  </head>
+  <body data-page="slip">
+    <div class="vp-bar">
+      <div class="wrap">
+        <a class="vp-brand" href="https://voteprochar.com/index.html"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#f42a41"></circle><rect x="13" y="22" width="26" height="18" rx="3" fill="#fff"></rect><rect x="21" y="23" width="10" height="3" fill="#006a4e"></rect><rect x="20" y="10" width="12" height="15" rx="1.5" fill="#fff" stroke="#006a4e" stroke-width="2" transform="rotate(-8 26 17)"></rect></svg>ভোট প্রচার</a>
+        <button type="button" class="vp-inst" title="মোবাইলের হোম স্ক্রিনে রাখুন — ইন্টারনেট ছাড়াও চলবে">📲 <span>অ্যাপ হিসেবে রাখুন</span></button>
+        <a class="vp-wa" href="https://wa.me/8801577335800">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"></path></svg>
+          <span>হোয়াটসঅ্যাপ</span>
+        </a>
+        <button type="button" class="vp-menu" aria-haspopup="dialog" aria-controls="vp-sheet"><span class="bars" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span><span>সব কাজ</span></button>
+      </div>
+    </div>
+    <nav class="vp-nav" aria-label="পাতাগুলো">
+      <ul>
+        <li>
+          <a href="https://voteprochar.com/index.html">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>
+            <span>হোম</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://voteprochar.com/index.html#video">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="M16 10l6-3v10l-6-3z"></path></svg>
+            <span>প্রচার ভিডিও</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://voteprochar.com/slip.html" aria-current="page">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18l2.5-1.5L10 21l2-1.5 2 1.5 2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5z"></path><path d="M8.5 9h7M8.5 13h7M8.5 17h4"></path></svg>
+            <span>ভোটার স্লিপ</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://voteprochar.com/hisab.html">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2.5-5.1"></path></svg>
+            <span>ভোটার হিসাব</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://voteprochar.com/poster.html">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+            <span>পোস্টার ও লিফলেট</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://voteprochar.com/khujun.html">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+            <span>ভোট কবে</span>
+          </a>
+        </li>
+        <li>
+          <a href="#vp-sheet" class="allw" role="button">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+            <span>সব কাজ</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <a class="vp-strip" href="https://voteprochar.com/khujun.html">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+      <span>১ম ধাপের ভোট ২১ জানুয়ারি — আর <b>২৬ দিন</b> · প্রতীক বরাদ্দ ৯ দিন পর</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+    <header class="pagehead">
+      <div class="wrap">
+  <span class="eyebrow">৫টি সহজ ধাপ · এক ফাইলে ৫০০ স্লিপ · ৳১০০-এ ১০টি ফাইল</span>
+  <h1>ভোটার স্লিপ <span class="acc">তৈরি</span></h1>
 </div>
-
-<main class="wrap">
-  <header class="pagehead">
-    <div class="eyebrow">৫টি সহজ ধাপ · এক ফাইলে অনেক স্লিপ · লোকালে প্রসেস</div>
-    <h1>ভোটার স্লিপ <span class="acc">তৈরি</span></h1>
-  </header>
-
-  <ol class="wzs" id="steps">
-    <li><button type="button" data-step="1" class="on"><i>১</i>তালিকা</button></li>
-    <li><button type="button" data-step="2"><i>২</i>প্রার্থী</button></li>
-    <li><button type="button" data-step="3"><i>৩</i>ছাপাখানা</button></li>
-    <li><button type="button" data-step="4"><i>৪</i>নকশা</button></li>
-    <li><button type="button" data-step="5"><i>৫</i>ফাইল</button></li>
-  </ol>
-
-  <!-- STEP 1 -->
-  <div class="step-panel active" id="step1">
-    <div class="form-box">
-      <h3><i>১</i> ভোটার তালিকা দিন</h3>
-      <button type="button" class="listen-btn" onclick="speak('ভোটার তালিকা দিন। এক্সেল বা সিএসভি ফাইল আপলোড করুন, অথবা টেক্সট পেস্ট করুন।')">🔊 শুনুন</button>
-
-      <div class="tabs">
-        <button type="button" class="active" data-tab="file">📄 ফাইল আপলোড</button>
-        <button type="button" data-tab="paste">📋 টেক্সট পেস্ট</button>
-        <button type="button" data-tab="manual">✍️ হাতে লিখুন</button>
-      </div>
-
-      <div class="tab-panel active" id="tab-file">
-        <div class="drop" id="dropzone">
-          <div class="icon">📁</div>
-          <b>এখানে চাপ দিয়ে ফাইল বেছে নিন</b>
-          <span>Excel, CSV বা PDF — একাধিক ফাইল একসাথে সিলেক্ট করা যাবে। পুরুষ ও মহিলার তালিকা একসাথে দিতে পারবেন।</span>
-          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt,.pdf,application/pdf" multiple>
-        </div>
-      </div>
-
-      <div class="tab-panel" id="tab-paste">
-        <label>
-          তালিকা পেস্ট করুন
-          <span class="hint">প্রতি লাইনে একজন: নাম | পিতা/স্বামী | ঠিকানা</span>
-          <textarea id="pasteArea" placeholder="মোঃ করিম মিয়া | আব্দুল হক | চাঁনপুর&#10;রোকেয়া বেগম | মোঃ জালাল | বাজারপাড়া"></textarea>
-        </label>
-        <button type="button" class="next-btn" style="margin-top:10px;" onclick="parsePaste()">তালিকা লোড করুন</button>
-      </div>
-
-      <div class="tab-panel" id="tab-manual">
-        <div class="field-grid">
-          <label>নাম * <input type="text" id="mName" placeholder="ভোটারের নাম"></label>
-          <label>পিতা/স্বামী <input type="text" id="mFather" placeholder="পিতা বা স্বামীর নাম"></label>
-          <label>ঠিকানা <input type="text" id="mAddr" placeholder="গ্রাম/মহল্লা"></label>
-          <label>ভোটার নং (ঐচ্ছিক) <input type="text" id="mVno" placeholder="ক্রমিক/ভোটার নম্বর"></label>
-        </div>
-        <button type="button" class="next-btn" style="margin-top:10px;" onclick="addManual()">+ তালিকায় যোগ করুন</button>
-      </div>
-
-      <p class="privacy">🔒 তালিকা আপনার ব্রাউজারেই থাকে। সার্ভারে যায় না।</p>
-
-      <div id="listStatus" class="stat" style="display:none;"></div>
-      <div class="tbl-wrap" id="voterTableWrap" style="display:none;">
-        <table>
-          <thead><tr><th>#</th><th>নাম</th><th>পিতা/স্বামী</th><th>ঠিকানা</th><th>নং</th></tr></thead>
-          <tbody id="voterTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-    <button type="button" class="next-btn" id="next1" onclick="goStep(2)" disabled>পরের ধাপ →</button>
-  </div>
-
-  <!-- STEP 2 -->
-  <div class="step-panel" id="step2">
-    <div class="form-box">
-      <h3><i>২</i> প্রার্থীর তথ্য</h3>
-      <button type="button" class="listen-btn" onclick="speak('প্রার্থীর নাম, পদ এবং মার্কা নির্বাচন করুন।')">🔊 শুনুন</button>
-      <div class="field-grid">
-        <label>কোন পদে? *
-          <select id="cPost">
-            <option value="চেয়ারম্যান">চেয়ারম্যান</option>
-            <option value="মেমবার">মেমবার</option>
-            <option value="মেয়র">মেয়র</option>
-            <option value="কাউন্সিলর">কাউন্সিলর</option>
-            <option value="সংসদ সদস্য">সংসদ সদস্য</option>
-            <option value="অন্যান্য">অন্যান্য</option>
-          </select>
-        </label>
-        <label>প্রার্থীর নাম *
-          <input type="text" id="cName" placeholder="প্রার্থীর পূর্ণ নাম">
-        </label>
-        <div>
-          <p style="font-weight:600; margin-bottom:6px;">মার্কা (প্রতীক) *</p>
-          <div class="symbol-grid" id="symbolGrid">
-            <button type="button" data-sym="নৌকা">🚤 নৌকা</button>
-            <button type="button" data-sym="ধানের শীষ">🌾 ধানের শীষ</button>
-            <button type="button" data-sym="হাত">✋ হাত</button>
-            <button type="button" data-sym="দাঁড়িপাল্লা">⚖️ দাঁড়িপাল্লা</button>
-            <button type="button" data-sym="লাঙ্গল">🚜 লাঙ্গল</button>
-            <button type="button" data-sym="ঘড়ি">⏰ ঘড়ি</button>
-            <button type="button" data-sym="আমছড়া">🥭 আমছড়া</button>
-            <button type="button" data-sym="অন্যান্য">➕ অন্যান্য</button>
+    </header>
+    <main class="wrap">
+      <ol class="wzs" id="wzs">
+        <li>
+          <button type="button" class="on"><i>১</i>তালিকা</button>
+        </li>
+        <li>
+          <button type="button" disabled=""><i>২</i>প্রার্থী</button>
+        </li>
+        <li>
+          <button type="button" disabled=""><i>৩</i>ছাপাখানা</button>
+        </li>
+        <li>
+          <button type="button" disabled=""><i>৪</i>নকশা</button>
+        </li>
+        <li>
+          <button type="button" disabled=""><i>৫</i>ফাইল</button>
+        </li>
+      </ol>
+      <div class="form" style="margin-top:12px">
+        <button type="button" class="wzback" id="wzfind" hidden="">🔍 ভোটার খুঁজুন</button>
+        <button type="button" class="wzback" id="wzfiles" hidden=""></button>
+        <div class="box wzb on">
+          <h3><i>১</i>ভোটার তালিকা দিন</h3>
+          <button type="button" class="lis">🔊 শুনুন</button>
+          <p class="stat" id="st" role="status"></p>
+          <div id="fs1">
+            <div class="onebox" id="onebox" hidden="">
+              <h4>🔍 ভোটার খুঁজুন</h4>
+              <div class="find">
+                <span class="vp-micw">
+                  <input type="search" id="q" placeholder="নাম বা নম্বর লিখুন" autocomplete="off" aria-label="ভোটারের নাম, পিতা, মাতা বা নম্বর" aria-describedby="qn">
+                  <button type="button" class="vp-mic" title="বলে খুঁজুন" aria-label="নাম বলে খুঁজুন">🎤</button>
+                </span>
+                <p class="hint" id="qn" style="margin:0"></p>
+                <div class="hits" id="hits"></div>
+                <button type="button" class="btn light" id="qmore" hidden=""></button>
+              </div>
+              <div id="pvs5">
+                <div id="pvw" hidden="">
+                  <p class="pvt">আপনার স্লিপ এমন হবে:</p>
+                  <div id="pv">
+                    <div class="slip" style="font-size: 12.6667px;">
+                      <div class="h">
+                        <span>ভোটার স্লিপ</span>
+                        <span>ক্রমিক নং: ১</span>
+                      </div>
+                      <div class="b">
+                        <div class="i">
+                          <div data-p="0"><b>নাম:</b> মোঃ করিম মিয়া</div>
+                          <div data-p="1"><b>পিতা/স্বামী:</b> আব্দুল হক</div>
+                          <div data-p="6"><b>ঠিকানা:</b> চাঁনপুর</div>
+                          <div data-p="3"><b>ভোটের তারিখ:</b> ২১ জানুয়ারি ২০২৭</div>
+                        </div>
+                      </div>
+                      <div class="c">
+                        <div>
+                          <div class="m">[প্রতীক] মার্কায় ভোট দিন</div>
+                          <div>[প্রার্থীর নাম]</div>
+                        </div>
+                      </div>
+                      <div class="p">মুদ্রণে: [ছাপাখানার তথ্য] · তারিখ: ২৬/১২/২০২৬</div>
+                    </div>
+                  </div>
+                  <p class="hint" id="dropnote" hidden="" style="margin:0 0 6px;color:#9a5b00">জায়গা কম —  এই স্লিপে আঁটছে না। </p>
+                </div>
+              </div>
+              <div class="onebar" id="onebar" hidden="">
+                <button type="button" class="btn" id="oneprint">এই স্লিপ প্রিন্ট করুন (ফ্রি)</button>
+                <button type="button" class="btn" id="onehouse" hidden=""></button>
+                <button type="button" class="btn" id="oneshare">ছবি করে পাঠান (ফ্রি)</button>
+                <button type="button" class="btn light" id="oneclr">অন্য ভোটার খুঁজুন</button>
+              </div>
+              <p class="stat" id="onest"></p>
+            </div>
           </div>
-          <input type="text" id="cSymbolCustom" placeholder="কাস্টম মার্কার নাম" style="margin-top:8px; display:none;">
+          <label class="drop" id="drop">
+            <span style="font-size:40px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M12 11v6M9 14l3-3 3 3"></path></svg></span>
+            <b id="dropb">এখানে চাপ দিয়ে ফাইল বেছে নিন</b>
+            <span id="dropn">নির্বাচন অফিসের PDF ফাইল। পুরুষ ও মহিলার ফাইল একসাথে দিতে পারেন।</span>
+            <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt,.pdf,image/*" multiple="" autocomplete="off">
+          </label>
+          <div class="vfiles" id="vfiles" hidden=""></div>
+          <details class="more" id="chkd" hidden="">
+            <summary>তালিকা ঠিক আছে কি না দেখুন</summary>
+            <ul class="vchk" id="chk"></ul>
+            <div id="mapw" hidden="">
+              <div id="mapbox">
+                <p class="hint" style="margin:10px 0 8px">কোন কলামে কী আছে, ঠিক আছে কি না দেখে নিন:</p>
+                <div class="map" id="map"></div>
+              </div>
+              <div class="tbl" style="margin-top:10px">
+                <table id="prev"></table>
+              </div>
+              <div class="or" style="margin-top:10px">
+                <button type="button" class="btn" id="totrack"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg> এই তালিকা দিয়ে ভোটার হিসাব খুলুন</button>
+              </div>
+            </div>
+          </details>
+          <p class="hint" style="margin:0">🔒 তালিকা আপনার কাছেই থাকে। আমাদের কাছে আসে না।</p>
+          <div class="kept" id="kept" hidden="">
+            <p><b>তালিকা এই ফোন বা কম্পিউটারে সেভ আছে।</b> পেজ বন্ধ করে আবার খুললেও থাকবে, আবার দিতে হবে না।</p>
+            <p>দোকানের বা অন্যের কম্পিউটার হলে কাজ শেষে মুছে দিন:</p>
+            <button type="button" class="lnk2" id="wipeall">এখান থেকে আমার সব তথ্য মুছুন</button>
+          </div>
+          <details class="more" style="margin:0 0 12px"><summary>📄 তালিকা নেই? সরকারি তালিকা এভাবে নিন</summary>
+        <ol style="margin:8px 0;padding-left:22px;font-size:16px;display:grid;gap:4px">
+              <li><b>উপজেলা নির্বাচন অফিসে</b> যান, ছবি ছাড়া ভোটার তালিকার সিডি বা ইলেকট্রনিক কপি চান।</li>
+              <li>দাম <b>৫০০ টাকা</b>, চালান বা পে-অর্ডারে। ওয়ার্ড অনুযায়ী দাম আলাদা হতে পারে — আগে জেনে নিন।</li>
+              <li>পাওয়া PDF ফাইলটি নিচের বাক্সে দিন।</li>
+            </ol>
+        <p style="font-size:15.5px;margin:0 0 6px">⚠️ টেলিগ্রাম বা অচেনা সাইট থেকে তালিকা বা “সার্ভার কপি” কিনবেন না। তালিকা পুরোনো বা ভুল হতে পারে, আর ভোটারের গোপন তথ্য কেনাবেচা আপনাকে বিপদে ফেলতে পারে।</p>
+        <a href="https://voteprochar.com/niyom.html#voterlist">বিস্তারিত ও সূত্র</a></details>
+          <details class="more">
+            <summary>PDF নেই? অন্যভাবে তালিকা দিন</summary>
+            <div class="or">
+              <button type="button" class="btn light" id="bpaste"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg> লেখা পেস্ট করুন</button>
+              <button type="button" class="btn light" id="bman"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg> হাতে লিখে যোগ করুন</button>
+              <button type="button" class="btn light" id="bsample"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg> নমুনা Excel ফাইল</button>
+            </div>
+            <p class="hint">তালিকার ছবি দিলেও চলে (উপরের বাক্সে) — তবে ছবি থেকে কিছু নাম ভুল পড়া হতে পারে, মিলিয়ে নিন।</p>
+            <div id="pastebox" hidden="">
+              <label class="f">Excel থেকে কপি করা সারি, অথবা PDF থেকে কপি করা লেখা এখানে পেস্ট করুন
+          <textarea id="paste" rows="6" placeholder="ক্রমিক	নাম	পিতা/স্বামী	ভোটার নং	ঠিকানা
+১	মোঃ করিম	আব্দুল হক	১২৩৪৫৬৭৮৯০১২	চাঁনপুর"></textarea></label>
+              <button type="button" class="btn" id="bparse">তালিকা পড়ুন</button>
+            </div>
+            <div id="manbox" hidden="" class="two">
+              <label class="f">ক্রমিক নং<input type="text" id="m1" autocomplete="off"></label>
+              <label class="f">ভোটারের নাম<input type="text" id="m2" autocomplete="off"></label>
+              <label class="f">পিতা / স্বামী<input type="text" id="m3" autocomplete="off"></label>
+              <label class="f">ভোটার নং <small>(ইচ্ছা হলে)</small><input type="text" id="m4" autocomplete="off"></label>
+              <label class="f">ঠিকানা / গ্রাম<input type="text" id="m5" autocomplete="off"></label>
+              <label class="f">ভোটকেন্দ্র<input type="text" id="m6" autocomplete="off"></label>
+              <button type="button" class="btn" id="badd">+ যোগ করুন</button>
+            </div>
+          </details>
         </div>
-        <label>ভোটের তারিখ (ঐচ্ছিক)
-          <input type="text" id="cDate" placeholder="যেমন: ২১ জানুয়ারি ২০২৭" value="২১ জানুয়ারি ২০২৭">
-        </label>
-        <label>স্লোগান (ঐচ্ছিক)
-          <input type="text" id="cSlogan" placeholder="যেমন: উন্নয়নের পথে এগিয়ে চলুন">
-        </label>
-      </div>
-    </div>
-    <div class="btn-row">
-      <button type="button" class="next-btn btn-outline" onclick="goStep(1)">← আগের</button>
-      <button type="button" class="next-btn" onclick="if(saveCandidate()) goStep(3);">পরের ধাপ →</button>
-    </div>
-  </div>
-
-  <!-- STEP 3 -->
-  <div class="step-panel" id="step3">
-    <div class="form-box">
-      <h3><i>৩</i> কোথায় ছাপাবেন?</h3>
-      <button type="button" class="listen-btn" onclick="speak('ছাপাখানার নাম এবং মোবাইল নম্বর দিন।')">🔊 শুনুন</button>
-      <p style="font-size:14px; color:var(--mut); margin-bottom:14px;">
-        আচরণবিধি অনুযায়ী ভোটার স্লিপে ছাপাখানার নাম ও নম্বর থাকা বাধ্যতামূলক।
-      </p>
-      <div class="field-grid">
-        <label>ছাপাখানার নাম *
-          <input type="text" id="pName" placeholder="যেমন: আলোক প্রিন্টার্স">
-        </label>
-        <label>ঠিকানা (ঐচ্ছিক)
-          <input type="text" id="pAddr" placeholder="বাজার, উপজেলা">
-        </label>
-        <label>মোবাইল নম্বর *
-          <input type="tel" id="pPhone" placeholder="01XXXXXXXXX">
-        </label>
-      </div>
-    </div>
-    <div class="btn-row">
-      <button type="button" class="next-btn btn-outline" onclick="goStep(2)">← আগের</button>
-      <button type="button" class="next-btn" onclick="if(savePress()) goStep(4);">পরের ধাপ →</button>
-    </div>
-  </div>
-
-  <!-- STEP 4 -->
-  <div class="step-p
+        <div class="box wzb">
+          <h3><i>২</i>প্রার্থীর তথ্য</h3>
+          <button type="button" class="lis">🔊 শুনুন</button>
+          <button type="button" class="lnk2" id="newc" hidden="">অন্য প্রার্থী? আগের নাম, ছবি ও মার্কা মুছুন</button>
+          <div class="two">
+            <label class="f">প্রার্থীর নাম <span class="req">*</span><input type="text" id="cn" placeholder="যেমন: মোঃ রহিম উদ্দিন" autocomplete="off"></label>
+            <div class="f">কোন পদে? <span class="req">*</span><select class="sel2" id="cp"><option selected="">— পদ বেছে নিন —</option><option>চেয়ারম্যান</option><option>সাধারণ সদস্য (মেম্বার)</option><option>সংরক্ষিত নারী সদস্য</option></select><div class="pk" id="cpk" role="group" aria-label="পদ">
+                <button type="button" aria-pressed="false">চেয়ারম্যান</button>
+                <button type="button" aria-pressed="false">মেম্বার (সাধারণ সদস্য)</button>
+                <button type="button" aria-pressed="false">সংরক্ষিত নারী সদস্য</button>
+              </div></div>
+            <div class="f wide">মার্কা (প্রতীক) <span class="req">*</span><select class="sel2" id="cs"><option selected="">— মার্কা বেছে নিন —</option><optgroup label="চেয়ারম্যান">
+                  <option>কম্পিউটার</option>
+                  <option>কলার ছড়ি</option>
+                  <option>ঘণ্টা</option>
+                  <option>ঘোড়া</option>
+                  <option>চিংড়ি</option>
+                  <option>জগ</option>
+                  <option>টেবিল</option>
+                  <option>টেবিল ঘড়ি</option>
+                  <option>টেলিফোন</option>
+                  <option>দালান</option>
+                  <option>দোতলা বাস</option>
+                  <option>পাগড়ি</option>
+                  <option>বেবী টেক্সি</option>
+                  <option>ময়ূর</option>
+                  <option>মোবাইল ফোন</option>
+                  <option>মোটর সাইকেল</option>
+                  <option>মোড়া</option>
+                  <option>রেল ইঞ্জিন</option>
+                  <option>সোফা</option>
+                  <option>হাঁস</option>
+                </optgroup><optgroup label="সাধারণ সদস্য">
+                  <option>উট</option>
+                  <option>কাপ-পিরিচ</option>
+                  <option>ঘুড়ি</option>
+                  <option>জাহাজ</option>
+                  <option>টর্চ লাইট</option>
+                  <option>টিউবওয়েল</option>
+                  <option>ট্রাক্টর</option>
+                  <option>তালা</option>
+                  <option>ফুটবল</option>
+                  <option>বৈদ্যুতিক পাখা</option>
+                  <option>বৈদ্যুতিক বাল্ব</option>
+                  <option>মোরগ</option>
+                </optgroup><optgroup label="সংরক্ষিত নারী সদস্য">
+                  <option>আলমিরা</option>
+                  <option>কলস</option>
+                  <option>ড্রেসিং টেবিল</option>
+                  <option>পালকি</option>
+                  <option>ফলের ঝুড়ি</option>
+                  <option>মাইক</option>
+                  <option>সেলাই মেশিন</option>
+                  <option>সূর্যমুখী ফুল</option>
+                  <option>হরিণ</option>
+                  <option>হেলিকপ্টার</option>
+                </optgroup></select><p class="mkh" id="mkh">অথবা নিচের ছবিতে চাপ দিন:</p><div class="mk" id="csk" role="group" aria-label="মার্কা">
+                <h4>চেয়ারম্যান</h4>
+                <button type="button" aria-pressed="false"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22%23111%22%3E%3Crect%20x%3D%2214%22%20y%3D%2216%22%20width%3D%2272%22%20height%3D%2250%22%20rx%3D%224%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2222%22%20width%3D%2260%22%20height%3D%2238%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M42%2066h16l4%2012H38z%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2278%22%20width%3D%2248%22%20height%3D%226%22%20rx%3D%222%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2288%22%20width%3D%2252%22%20height%3D%225%22%20rx%3D%222%22%2F%3E%3C%2Fsvg%3E">কম্পিউটার</button>
+                <button type="button" aria-pressed="false"><img alt="" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22%23111%22%3E%3Crect%20x%3D%2245%22%20y%3D%224%22%20width%3D%2210%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%2213%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M48%2024C30%2028%2018%2044%2018%2064%22%2F%3E%3Cpath%20d%3D%22M49%2026C40%2036%2034%2054%2036%2076%22%2F%3E%3Cpath%20d%3D%22M51%2026C60%2036%2066%2054%2064%2076%22%2F%3E%3Cpath%20d%3D%22M52%2024C70%2028%2082%2044%2082%2064%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M40%2030C28%2038%2022%2050%2022%2062M46%2034C40%2044%2038%2058%2040%2072M54%2034C60%2044%2062%2058%2060%207
