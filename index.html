@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ভোটার স্লিপ টুল কিট</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root {
   --green: #047857;
@@ -16,7 +17,7 @@
 * { box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; }
 body { margin: 0; background: #f8fafc; color: var(--text); padding: 16px; }
 .wrap { max-width: 550px; margin: 0 auto; }
-.header { background: linear-gradient(135deg, var(--green-dark), var(--green): 135deg, var(--green-dark), var(--green)); color: #fff; text-align: center; padding: 20px; border-radius: 16px; margin-bottom: 20px; }
+.header { background: linear-gradient(135deg, var(--green-dark), var(--green)); color: #fff; text-align: center; padding: 20px; border-radius: 16px; margin-bottom: 20px; }
 .steps { display: flex; gap: 6px; margin-bottom: 20px; }
 .step-btn { flex: 1; background: #e2e8f0; border: none; padding: 10px; border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
 .step-btn.active { background: var(--green); color: #fff; }
@@ -32,13 +33,14 @@ body { margin: 0; background: #f8fafc; color: var(--text); padding: 16px; }
 .btn-prev { background: #64748b; }
 .preview-card { border: 2px solid var(--green); border-radius: 12px; padding: 20px; background: #fff; max-width: 400px; margin: 0 auto; }
 .preview-card h3 { margin: 0 0 10px; color: var(--green-dark); text-align: center; }
+.result-box { margin-top: 15px; padding: 10px; background: #f1f5f9; border-radius: 8px; font-size: 13px; display: none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
     <h1>ভোটার স্লিপ তৈরি করুন</h1>
-    <p>ধাপ ১ থেকে প্রার্থীর তথ্য ও স্লিপ প্রস্তুত</p>
+    <p>ফাইল আপলোড থেকে স্লিপ প্রিন্ট</p>
   </div>
 
   <div class="steps">
@@ -50,10 +52,17 @@ body { margin: 0; background: #f8fafc; color: var(--text); padding: 16px; }
   <!-- ধাপ ১ -->
   <div class="card active" id="card1">
     <div class="dropzone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-      ভোটার তালিকা ফাইল এখানে ড্রপ করুন<br><span style="font-size: 12px; font-weight: 400;">অথবা ফাইল নির্বাচন করতে চাপ দিন</span>
+      পিডিএফ ফাইল ড্রপ করুন<br><span style="font-size: 12px; font-weight: 400;">অথবা ফাইল নির্বাচন করতে চাপ দিন</span>
     </div>
-    <input type="file" id="fileInput" hidden accept=".pdf,.xlsx,.csv" onchange="handleFile(this)" />
+    <input type="file" id="fileInput" hidden accept=".pdf" onchange="handleFile(this)" />
     <div id="fileName" style="margin-top: 10px; font-weight: 600; color: var(--green);"></div>
+
+    <div class="form-group" style="margin-top: 15px;">
+      <label>ভোটার সার্চ (নাম বা নম্বর দিয়ে খুঁজুন)</label>
+      <input type="text" id="searchInput" placeholder="যেমন: শফিকুল" oninput="searchVoter()" />
+    </div>
+    <div id="resultBox" class="result-box"></div>
+
     <button class="btn btn-next" style="width: 100%; margin-top: 20px;" onclick="showStep(2)">পরবর্তী ধাপ</button>
   </div>
 
@@ -89,6 +98,7 @@ body { margin: 0; background: #f8fafc; color: var(--text); padding: 16px; }
   <div class="card" id="card3">
     <div class="preview-card" id="slipBox">
       <h3 id="previewTitle">ভোটার তথ্য স্লিপ</h3>
+      <p><strong>ভোটার তথ্য:</strong> <span id="pVoter">নির্বাচন করা হয়নি</span></p>
       <p><strong>ওয়ার্ড:</strong> <span id="pWard">-</span></p>
       <p><strong>প্রার্থীর নাম:</strong> <span id="pName">-</span></p>
       <p><strong>মার্কা:</strong> <span id="pMarka">-</span></p>
@@ -105,6 +115,8 @@ body { margin: 0; background: #f8fafc; color: var(--text); padding: 16px; }
 </div>
 
 <script>
+  let pdfTextContent = "";
+
   function showStep(step) {
     document.querySelectorAll('.step-btn').forEach((btn, idx) => {
       btn.classList.toggle('active', idx + 1 === step);
@@ -115,8 +127,50 @@ body { margin: 0; background: #f8fafc; color: var(--text); padding: 16px; }
   }
 
   function handleFile(input) {
-    if (input.files.length > 0) {
-      document.getElementById('fileName').innerText = 'যুক্ত হয়েছে: ' + input.files[0].name;
+    const file = input.files[0];
+    if (!file) return;
+    document.getElementById('fileName').innerText = 'যুক্ত হয়েছে: ' + file.name;
+
+    const reader = new FileReader();
+    reader.onload = function() {
+      const typedarray = new Uint8Array(this.result);
+      pdfjsLib.getDocument(typedarray).promise.then(function(pdf) {
+        let maxPages = pdf.numPages;
+        let countPromises = [];
+        for (let j = 1; j <= maxPages; j++) {
+          let page = pdf.getPage(j);
+          countPromises.push(page.then(function(page) {
+            return page.getTextContent().then(function(textContent) {
+              return textContent.items.map(function(s) { return s.str; }).join(" ");
+            });
+          }));
+        }
+        Promise.all(countPromises).then(function(texts) {
+          pdfTextContent = texts.join("\n");
+        });
+      });
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function searchVoter() {
+    const query = document.getElementById('searchInput').value.trim();
+    const resultBox = document.getElementById('resultBox');
+    if (!query || !pdfTextContent) {
+      resultBox.style.display = 'none';
+      return;
+    }
+
+    const lines = pdfTextContent.split('\n');
+    const matches = lines.filter(line => line.includes(query)).slice(0, 5);
+
+    if (matches.length > 0) {
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = '<strong>পাওয়া গেছে:</strong><br>' + matches.join('<br>');
+      document.getElementById('pVoter').innerText = matches[0];
+    } else {
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = 'কোনো তথ্য পাওয়া যায়নি।';
     }
   }
 
