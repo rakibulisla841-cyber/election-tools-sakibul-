@@ -1,307 +1,199 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ভোটার স্লিপ জেনারেটর প্রো</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<style>
-:root {
-  --green: #047857;
-  --green-dark: #065f46;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --border: #cbd5e1;
-}
-* { box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; }
-body { margin: 0; background: #f8fafc; color: var(--text); padding: 16px; }
-.wrap { max-width: 650px; margin: 0 auto; }
-.header { background: linear-gradient(135deg, var(--green-dark), var(--green)); color: #fff; text-align: center; padding: 20px; border-radius: 16px; margin-bottom: 20px; }
-.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 20px; }
-.step-btn { background: #e2e8f0; border: none; padding: 10px 4px; border-radius: 8px; font-weight: 600; font-size: 12px; color: var(--text-muted); cursor: pointer; text-align: center; }
-.step-btn.active { background: var(--green); color: #fff; }
-.card { background: #fff; padding: 20px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; display: none; }
-.card.active { display: block; }
-.form-group { margin-bottom: 16px; }
-.form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
-.form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
-.dropzone { border: 2px dashed var(--green); background: #ecfdf5; padding: 40px 20px; text-align: center; border-radius: 12px; cursor: pointer; color: var(--green-dark); font-weight: 600; }
-.nav-btns { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
-.btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; color: #fff; text-align: center; }
-.btn-next { background: var(--green); }
-.btn-prev { background: #64748b; }
-.btn-download { background: #0284c7; }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ভোটার স্লিপ জেনারেটর (A4 - ১০টি স্লিপ)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, "Noto Sans Bengali", sans-serif;
+      margin: 14px;
+      background: #f4f5f7;
+      color: #111;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      background: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    input, button {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+    button {
+      background: #0f5132;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.secondary { background: #334155; }
+    .info { margin-bottom: 10px; font-size: 14px; color: #334155; }
 
-.design-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-.design-option { border: 2px solid var(--border); border-radius: 12px; padding: 15px; cursor: pointer; text-align: center; }
-.design-option.selected { border-color: var(--green); background: #f0fdf4; }
-.design-option h4 { margin: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .slip {
+      background: #fff;
+      border: 1px dashed #333;
+      border-radius: 4px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slip-top {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .meta {
+      font-size: 10px;
+      color: #334155;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+    .row {
+      font-size: 11px;
+      margin: 1.5px 0;
+      line-height: 1.22;
+    }
+    .candidate-box {
+      margin-top: 5px;
+      padding: 4px 6px;
+      border-top: 1px dashed #64748b;
+      background: #f8fafc;
+      font-size: 10.5px;
+      line-height: 1.22;
+    }
 
-.slip-preview { border: 3px solid #000; padding: 20px; background: #fff; width: 100%; max-width: 450px; margin: 0 auto 20px; color: #000; }
-.slip-header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; align-items: center; }
-.slip-title { font-size: 18px; font-weight: 700; }
-.slip-serial { border: 1px solid #000; padding: 3px 10px; font-weight: 700; background: #eee; }
-.info-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.info-table td { padding: 4px 0; border: none; }
-.info-table td.label { font-weight: 600; width: 90px; }
-.campaign-box { margin-top: 15px; border: 1px dashed #333; padding: 10px; text-align: center; background: #fafafa; }
-.campaign-text { font-weight: 700; font-size: 15px; color: var(--green-dark); }
-.campaign-images { display: flex; justify-content: space-around; margin-top: 10px; }
-.campaign-images img { width: 60px; height: 60px; object-fit: contain; }
-.slip-footer { margin-top: 15px; border-top: 1px solid #333; padding-top: 6px; font-size: 11px; display: flex; justify-content: space-between; }
-</style>
+    @page {
+      size: A4 portrait;
+      margin: 6mm;
+    }
+    @media print {
+      .controls, .info { display: none !important; }
+      body { background: #fff; margin: 0; padding: 0; }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4mm;
+      }
+      .slip {
+        height: 52mm;              /* প্রতি A4 পেজে ৫ সারি = ১০টি স্লিপ */
+        border: 1px dashed #333;
+        border-radius: 0;
+        padding: 3mm 3.5mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .slip-top { font-size: 10.5px; padding-bottom: 2px; margin-bottom: 2px; }
+      .meta { font-size: 8.6px; margin-bottom: 2px; line-height: 1.15; }
+      .row { font-size: 9.5px; margin: 0.8px 0; line-height: 1.18; }
+      .candidate-box { font-size: 9px; padding: 2.5px 4px; margin-top: 2px; }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="header">
-    <h1>ভোটার স্লিপ জেনারেটর প্রো</h1>
-    <p>সঠিক তথ্য, নিখুঁত ডিজাইন ও দ্রুত প্রিন্ট</p>
+  <div class="controls">
+    <input id="searchInput" placeholder="নাম, ভোটার নং, ক্রমিক বা ঠিকানা..." />
+    <input id="candidateName" placeholder="প্রার্থীর নাম (কাস্টম)" />
+    <input id="symbolName" placeholder="প্রতীক / পদ (কাস্টম)" />
+    <input id="electionDate" placeholder="নির্বাচনের তারিখ (কাস্টম)" />
+    <input type="file" id="jsonFile" accept=".json" title="voters.json লোড করুন" />
+    <button id="autoSerialBtn" class="secondary">অটো সিরিয়াল (সব দেখাও)</button>
+    <button onclick="window.print()">প্রিন্ট / PDF (A4 - ১০টি)</button>
   </div>
+  <div id="info" class="info">voters.json লোড করুন অথবা সরাসরি সার্চ / অটো সিরিয়াল ব্যবহার করুন।</div>
+  <div id="cards" class="grid"></div>
 
-  <!-- নেভিগেশন ট্যাব -->
-  <div class="steps">
-    <button class="step-btn active" onclick="showStep(1)">১. তালিকা</button>
-    <button class="step-btn" onclick="showStep(2)">২. প্রার্থী</button>
-    <button class="step-btn" onclick="showStep(3)">৩. ছাপাখানা</button>
-    <button class="step-btn" onclick="showStep(4)">৪. নকশা</button>
-    <button class="step-btn" onclick="showStep(5)">৫. ফাইল</button>
-  </div>
+  <script>
+    let voters = [];
+    const customFields = ["candidateName", "symbolName", "electionDate"];
 
-  <!-- ধাপ ১: ভোটার তালিকা -->
-  <div class="card active" id="card1">
-    <h3>ভোটার তালিকা আপলোড ও অনুসন্ধান</h3>
-    <div class="dropzone" onclick="document.getElementById('fileInput').click()">
-      পিডিএফ বা এক্সেল ফাইল ড্রপ করুন<br><span style="font-size: 12px; font-weight: 400;">অথবা ফাইল নির্বাচন করতে চাপ দিন</span>
-    </div>
-    <input type="file" id="fileInput" hidden accept=".pdf,.xlsx,.csv" multiple onchange="handleFiles(this)" />
-    <div id="fileList" style="margin-top: 10px; font-weight: 600; color: var(--green);"></div>
+    customFields.forEach(id => {
+      const el = document.getElementById(id);
+      el.value = localStorage.getItem(id) || "";
+      el.addEventListener("input", () => {
+        localStorage.setItem(id, el.value);
+        render();
+      });
+    });
 
-    <div class="form-group" style="margin-top: 15px;">
-      <label>ভোটার সার্চ (নাম বা নম্বর দিয়ে খুঁজুন)</label>
-      <input type="text" id="searchInput" placeholder="যেমন: মো: শফিকুল" oninput="searchVoter()" />
-    </div>
-    <div id="resultBox" style="margin-top: 15px; padding: 10px; background: #f1f5f9; border-radius: 8px; display: none;"></div>
+    fetch("voters.json")
+      .then(r => (r.ok ? r.json() : []))
+      .then(data => {
+        voters = data;
+        render();
+      })
+      .catch(() => {});
 
-    <div class="nav-btns">
-      <div></div>
-      <button class="btn btn-next" onclick="showStep(2)">পরবর্তী ধাপ →</button>
-    </div>
-  </div>
+    document.getElementById("jsonFile").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      voters = JSON.parse(await file.text());
+      render();
+    });
 
-  <!-- ধাপ ২: প্রার্থীর তথ্য -->
-  <div class="card" id="card2">
-    <h3>প্রার্থীর তথ্য যোগ করুন</h3>
-    <div class="form-group">
-      <label>প্রার্থীর নাম *</label>
-      <input type="text" id="candName" placeholder="যেমন: মো: শহীদুর ইসলাম সরদার" oninput="updateAll()" />
-    </div>
-    <div class="form-group">
-      <label>কোন পদে? *</label>
-      <select id="candRole" onchange="updateAll()">
-        <option>চেয়ারম্যান</option>
-        <option selected>মেম্বার (সাধারণ সদস্য)</option>
-        <option>সংরক্ষিত নারী সদস্য</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>মার্কা (প্রতীক) *</label>
-      <input type="text" id="candMarka" placeholder="যেমন: ব্যাট" oninput="updateAll()" />
-    </div>
-    <div class="form-group">
-      <label>প্রার্থীর ছবি নির্বাচন করুন</label>
-      <input type="file" accept="image/*" onchange="previewImg(this, 'candImg')" />
-    </div>
-    <div class="form-group">
-      <label>মার্কার ছবি নির্বাচন করুন</label>
-      <input type="file" accept="image/*" onchange="previewImg(this, 'markaImg')" />
-    </div>
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("autoSerialBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      render();
+    });
 
-    <div class="nav-btns">
-      <button class="btn btn-prev" onclick="showStep(1)">← আগের ধাপ</button>
-      <button class="btn btn-next" onclick="showStep(3)">পরবর্তী ধাপ →</button>
-    </div>
-  </div>
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cand = document.getElementById("candidateName").value.trim();
+      const sym = document.getElementById("symbolName").value.trim();
+      const edate = document.getElementById("electionDate").value.trim();
 
-  <!-- ধাপ ৩: ছাপাখানা -->
-  <div class="card" id="card3">
-    <h3>ছাপাখানার বিবরণ</h3>
-    <div class="form-group">
-      <label>ছাপাখানার নাম</label>
-      <input type="text" id="printName" value="শাকিবুল" oninput="updateAll()" />
-    </div>
-    <div class="form-group">
-      <label>ঠিকানা</label>
-      <input type="text" id="printAddr" value="পুরাইকাটি" oninput="updateAll()" />
-    </div>
-    <div class="form-group">
-      <label>মোবাইল নম্বর</label>
-      <input type="text" id="printPhone" value="01710-030146" oninput="updateAll()" />
-    </div>
+      const list = q
+        ? voters.filter(v =>
+            [v.serial, v.name, v.voter_no, v.father, v.mother, v.address, v.union, v.area]
+              .some(x => (x || "").toLowerCase().includes(q))
+          )
+        : voters;
 
-    <div class="nav-btns">
-      <button class="btn btn-prev" onclick="showStep(2)">← আগের ধাপ</button>
-      <button class="btn btn-next" onclick="showStep(4)">পরবর্তী ধাপ →</button>
-    </div>
-  </div>
+      document.getElementById("info").textContent = q
+        ? `সার্চ ফলাফল: ${list.length} জন`
+        : `অটো সিরিয়াল মোড: মোট ${list.length} জন (প্রিন্টে প্রতি A4 পেজে ১০টি)`;
 
-  <!-- ধাপ ৪: নকশা নির্বাচন -->
-  <div class="card" id="card4">
-    <h3>যা ভালো লাগে, চাপুন</h3>
-    <div class="design-grid">
-      <div class="design-option selected" onclick="selectDesign(this, 'simple')">
-        <h4>সাধারণ</h4>
-      </div>
-      <div class="design-option" onclick="selectDesign(this, 'card')">
-        <h4>কার্ড</h4>
-      </div>
-      <div class="design-option" onclick="selectDesign(this, 'large')">
-        <h4>বড় ক্রমিক নং</h4>
-      </div>
-      <div class="design-option" onclick="selectDesign(this, 'poster')">
-        <h4>পোস্টার</h4>
-      </div>
-    </div>
-
-    <!-- প্রিভিউ বক্স -->
-    <div class="slip-preview" id="slipBox">
-      <div class="slip-header">
-        <span class="slip-title">ভোটার স্লিপ</span>
-        <span class="slip-serial">ক্রমিক নং: ৮২৩</span>
-      </div>
-      <table class="info-table">
-        <tr><td class="label">নাম:</td><td id="pVoterName">মো: শাকিবুল সরদার</td></tr>
-        <tr><td class="label">পিতা/স্বামী:</td><td>মো: রফিকুল ইসলাম</td></tr>
-        <tr><td class="label">ঠিকানা:</td><td>পুরাইকাটি, পাইকগাছা, খুলনা</td></tr>
-        <tr><td class="label">এলাকা:</td><td>পুরাইকাটি, ওয়ার্ড: ৫</td></tr>
-      </table>
-      <div class="campaign-box">
-        <div class="campaign-text" id="pMarkaText">ব ব্যাট মার্কায় ভোট দিন</div>
-        <div class="campaign-images">
-          <img id="pMarkaImg" src="" style="display:none;" />
-          <img id="pCandImg" src="" style="display:none;" />
+      document.getElementById("cards").innerHTML = list.map(v => `
+        <div class="slip">
+          <div>
+            <div class="slip-top">
+              <span>ক্রমিক: ${v.serial || ""}</span>
+              <span>ভোটার নং: ${v.voter_no || ""}</span>
+            </div>
+            <div class="meta">
+              জেলা: ${v.district || ""} | উপজেলা: ${v.upazila || ""} | ইউনিয়ন: ${v.union || ""}${v.ward ? ` | ওয়ার্ড: ${v.ward}` : ""}
+            </div>
+            <div class="row"><strong>নাম:</strong> ${v.name || ""}</div>
+            <div class="row"><strong>পিতা:</strong> ${v.father || ""}</div>
+            <div class="row"><strong>মাতা:</strong> ${v.mother || ""}</div>
+            <div class="row"><strong>পেশা:</strong> ${v.occupation || ""} | <strong>জন্ম:</strong> ${v.dob || ""}</div>
+            <div class="row"><strong>ঠিকানা:</strong> ${v.address || ""}</div>
+          </div>
+          <div class="candidate-box">
+            <div><strong>প্রার্থী:</strong> ${cand || "—"} ${sym ? `(${sym})` : ""}</div>
+            <div><strong>নির্বাচনের তারিখ:</strong> ${edate || "—"}</div>
+          </div>
         </div>
-      </div>
-      <div class="slip-footer">
-        <span id="pFooter">মুদ্রণে: শাকিবুল, পুরাইকাটি, 01710-030146</span>
-        <span>তারিখ: ২৫/১২/২০২৬</span>
-      </div>
-    </div>
-
-    <div class="nav-btns">
-      <button class="btn btn-prev" onclick="showStep(3)">← আগের ধাপ</button>
-      <button class="btn btn-next" onclick="showStep(5)">পরবর্তী ধাপ →</button>
-    </div>
-  </div>
-
-  <!-- ধাপ ৫: ফাইল ও ডাউনলোড -->
-  <div class="card" id="card5">
-    <h3>স্লিপের ফাইল নিন</h3>
-    <p><strong id="pCount">২০৫৯টি স্লিপ = ৫টি ফাইল</strong> (এক ফাইলে ৫০০টি স্লিপ)</p>
-    <div class="form-group">
-      <label>স্লিপ কীভাবে সাজাবেন?</label>
-      <input type="radio" name="sort" checked> ক্রমিক নম্বর ধরে (ভোটার তালিকা যাওয়ার আছে)<br>
-      <input type="radio" name="sort"> বাড়ি ঘরে (এক বাড়ির সবার স্লিপ একসাথে)
-    </div>
-
-    <div class="nav-btns" style="flex-direction: column; gap: 10px;">
-      <button class="btn btn-next" style="width: 100%;" onclick="window.print()">স্লিপ প্রিন্ট করুন</button>
-      <button class="btn btn-download" style="width: 100%;" onclick="downloadPDF()">পিডিএফ ডাউনলোড করুন</button>
-      <button class="btn btn-prev" onclick="showStep(4)">← আগের ধাপ</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  let pdfText = "";
-
-  function showStep(step) {
-    document.querySelectorAll('.step-btn').forEach((b, i) => b.classList.toggle('active', i + 1 === step));
-    document.querySelectorAll('.card').forEach((c, i) => c.classList.toggle('active', i + 1 === step));
-  }
-
-  function handleFiles(input) {
-    const list = document.getElementById('fileList');
-    list.innerHTML = "আপলোড হয়েছে: <br>";
-    for(let file of input.files) {
-      list.innerHTML += file.name + "<br>";
-      if(file.type === "application/pdf") {
-        const reader = new FileReader();
-        reader.onload = function() {
-          const typedarray = new Uint8Array(this.result);
-          pdfjsLib.getDocument(typedarray).promise.then(pdf => {
-            pdf.getPage(1).then(page => {
-              page.getTextContent().then(txt => {
-                pdfText += "\n" + txt.items.map(s => s.str).join(" ");
-              });
-            });
-          });
-        };
-        reader.readAsArrayBuffer(file);
-      }
+      `).join("");
     }
-  }
-
-  function searchVoter() {
-    const query = document.getElementById('searchInput').value.trim();
-    const res = document.getElementById('resultBox');
-    if(!query || !pdfText) { res.style.display = 'none'; return; }
-    const lines = pdfText.split("\n");
-    const found = lines.filter(l => l.includes(query)).slice(0,2);
-    if(found.length > 0) {
-      res.style.display = 'block';
-      res.innerHTML = "<strong>ভোটার তথ্য পাওয়া গেছে:</strong><br>" + found.join("<br>");
-      document.getElementById('pVoterName').innerText = query;
-    } else {
-      res.style.display = 'block';
-      res.innerHTML = "কোনো ভোটার পাওয়া যায়নি।";
-    }
-  }
-
-  function previewImg(input, targetId) {
-    if(input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = document.getElementById(targetId);
-        img.src = e.target.result;
-        img.style.display = 'block';
-        if(targetId === 'candImg') document.getElementById('pCandImg').src = e.target.result;
-        if(targetId === 'markaImg') document.getElementById('pMarkaImg').src = e.target.result;
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-  }
-
-  function selectDesign(el, type) {
-    document.querySelectorAll('.design-option').forEach(o => o.classList.remove('selected'));
-    el.classList.add('selected');
-    const box = document.getElementById('slipBox');
-    box.style.borderWidth = type === 'large' ? '5px' : '3px';
-    if(type === 'card') { box.style.borderRadius = '15px'; }
-    else { box.style.borderRadius = '0px'; }
-  }
-
-  function updateAll() {
-    const name = document.getElementById('candName').value;
-    const role = document.getElementById('candRole').value;
-    const marka = document.getElementById('candMarka').value;
-    const pName = document.getElementById('printName').value;
-    const pAddr = document.getElementById('printAddr').value;
-    const pPhone = document.getElementById('printPhone').value;
-
-    if(name) document.getElementById('pMarkaText').innerText = `${name} (${role}) - ${marka} মার্কায় ভোট দিন`;
-    if(pName || pAddr) document.getElementById('pFooter').innerText = `মুদ্রণে: ${pName}, ${pAddr}, ${pPhone}`;
-  }
-
-  function downloadPDF() {
-    const element = document.getElementById('slipBox');
-    html2pdf().from(element).set({
-      margin: 10,
-      filename: 'voter_slip.pdf',
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    }).save();
-  }
-</script>
+  </script>
 </body>
 </html>
