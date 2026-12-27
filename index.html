@@ -1,1 +1,29 @@
-
+const [uploadedFiles, setUploadedFiles] = useState([]);
+​const handleFileUpload = (e) => {
+const files = Array.from(e.target.files || []);
+const pdfFiles = files.filter((file) =>
+file.name.toLowerCase().endsWith('.pdf')
+);
+setUploadedFiles((prev) => [...prev, ...pdfFiles.map((f) => f.name)]);
+};
+​// তালিকা রেন্ডার (JSX)
+{uploadedFiles.length > 0 && (
+<div className="file-list">
+<p>লোডকৃত ফাইল ({uploadedFiles.length} টি):</p>
+<ul>
+{uploadedFiles.map((fileName, idx) => (
+<li key={idx} className="file-item">
+<span>{fileName}</span>
+<button
+type="button"
+onClick={() =>
+setUploadedFiles((prev) => prev.filter((_, i) => i !== idx))
+}
+>
+মুছুন
+</button>
+</li>
+))}
+</ul>
+</div>
+)}
