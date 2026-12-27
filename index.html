@@ -1,29 +1,68 @@
-const [uploadedFiles, setUploadedFiles] = useState([]);
-​const handleFileUpload = (e) => {
-const files = Array.from(e.target.files || []);
-const pdfFiles = files.filter((file) =>
-file.name.toLowerCase().endsWith('.pdf')
-);
-setUploadedFiles((prev) => [...prev, ...pdfFiles.map((f) => f.name)]);
-};
-​// তালিকা রেন্ডার (JSX)
-{uploadedFiles.length > 0 && (
-<div className="file-list">
-<p>লোডকৃত ফাইল ({uploadedFiles.length} টি):</p>
-<ul>
-{uploadedFiles.map((fileName, idx) => (
-<li key={idx} className="file-item">
-<span>{fileName}</span>
-<button
-type="button"
-onClick={() =>
-setUploadedFiles((prev) => prev.filter((_, i) => i !== idx))
-}
->
-মুছুন
-</button>
-</li>
-))}
-</ul>
-</div>
-)}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ভোটার স্লিপ মেকার - আপডেট</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
+    .file-input-wrapper { margin-bottom: 20px; }
+    .file-list { list-style: none; padding: 0; }
+    .file-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #ccc; }
+    button { padding: 5px 10px; background-color: #ff4d4f; color: white; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h2>ভোটার স্লিপ মেকার</h2>
+
+  <div class="file-input-wrapper">
+    <label for="fileInput">পিডিএফ ফাইল নির্বাচন করুন:</label><br><br>
+    <input type="file" id="fileInput" accept=".pdf" multiple>
+  </div>
+
+  <div>
+    <h4>লোডকৃত ফাইল:</h4>
+    <ul id="fileList" class="file-list"></ul>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    let uploadedFiles = [];
+
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        if (!uploadedFiles.some(f => f.name === file.name && f.size === file.size)) {
+          uploadedFiles.push(file);
+        }
+      });
+      renderList();
+    });
+
+    function renderList() {
+      fileList.innerHTML = '';
+      uploadedFiles.forEach((file, index) => {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+
+        const span = document.createElement('span');
+        span.textContent = file.name;
+
+        const btn = document.createElement('button');
+        btn.textContent = 'মুছুন';
+        btn.onclick = () => {
+          uploadedFiles.splice(index, 1);
+          renderList();
+        };
+
+        li.appendChild(span);
+        li.appendChild(btn);
+        fileList.appendChild(li);
+      });
+    }
+  </script>
+
+</body>
+</html>
